@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   typedRoutes: false,
+  // Fichiers lus à l'exécution (YAML/Markdown du dossier content, polices du PDF) : à embarquer
+  // explicitement dans les fonctions serverless, le traçage automatique ne suit pas les chemins dynamiques.
+  outputFileTracingIncludes: {
+    "/**": [
+      "./content/**/*",
+      "./node_modules/@fontsource/mona-sans/files/mona-sans-latin-*-normal.woff",
+    ],
+  },
   serverExternalPackages: ["@node-rs/argon2", "pino", "pg-boss", "@react-pdf/renderer"],
   experimental: {
     serverActions: { bodySizeLimit: "16mb" },

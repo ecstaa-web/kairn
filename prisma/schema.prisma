@@ -648,3 +648,12 @@ model RateLimitBucket {
   count     Int
   resetAt   DateTime
 }
+
+/// Fichiers stockés en base (pilote `database`) : pour les hébergements sans disque persistant.
+model StoredFile {
+  key         String   @id
+  contentType String
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+}

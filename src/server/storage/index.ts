@@ -8,6 +8,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { env } from "@/config/env";
+import { db } from "@/server/db";
 
 export interface StorageDriver {
   put(key: string, body: Buffer, contentType: string): Promise<void>;
@@ -80,10 +81,37 @@ export class S3Storage implements StorageDriver {
   }
 }
 
+/** Fichiers en base (bytea) : pour les hébergements sans disque persistant (Vercel, démo). */
+export class DatabaseStorage implements StorageDriver {
+  async put(key: string, body: Buffer, contentType: string) {
+    assertSafeKey(key);
+    const data = new Uint8Array(body);
+    await db.storedFile.upsert({
+      where: { key },
+      create: { key, contentType, size: body.length, data },
+      update: { contentType, size: body.length, data },
+    });
+  }
+  async get(key: string) {
+    assertSafeKey(key);
+    const row = await db.storedFile.findUnique({ where: { key } });
+    if (!row) throw new Error("Fichier introuvable");
+    return Buffer.from(row.data);
+  }
+  async delete(key: string) {
+    assertSafeKey(key);
+    await db.storedFile.deleteMany({ where: { key } });
+  }
+}
+
 let driver: StorageDriver | undefined;
 export function storage(): StorageDriver {
   const e = env();
   driver ??=
-    e.STORAGE_DRIVER === "s3" ? new S3Storage(e.S3_BUCKET!) : new LocalStorage(e.STORAGE_LOCAL_DIR);
+    e.STORAGE_DRIVER === "s3"
+      ? new S3Storage(e.S3_BUCKET!)
+      : e.STORAGE_DRIVER === "database"
+        ? new DatabaseStorage()
+        : new LocalStorage(e.STORAGE_LOCAL_DIR);
   return driver;
 }

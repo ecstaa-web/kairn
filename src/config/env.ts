@@ -21,7 +21,7 @@ export const envSchema = z
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
-    STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+    STORAGE_DRIVER: z.enum(["local", "s3", "database"]).default("local"),
     STORAGE_LOCAL_DIR: z.string().default("./storage"),
     S3_ENDPOINT: optionalNonEmpty,
     S3_REGION: optionalNonEmpty,
