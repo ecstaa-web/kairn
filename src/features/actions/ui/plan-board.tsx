@@ -69,8 +69,16 @@ const STATUS_LABEL = Object.fromEntries(STATUSES.map((s) => [s.key, s.label])) a
   string
 >;
 const EFFORT = ["", "rapide", "moyen", "important"];
-const dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
-const monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+const dateFmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "numeric",
+  month: "short",
+});
+const monthFmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  month: "long",
+  year: "numeric",
+});
 
 type Props = {
   initialActions: PlanAction[];

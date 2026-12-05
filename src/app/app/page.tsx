@@ -19,11 +19,16 @@ import { Disclaimer } from "@/design-system/components/disclaimer";
 import { Counter } from "@/design-system/components/counter";
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
   day: "numeric",
   month: "long",
   year: "numeric",
 });
-const shortFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
+const shortFmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "numeric",
+  month: "long",
+});
 
 export default async function CockpitPage() {
   const ctx = await requireCtx("org:read");

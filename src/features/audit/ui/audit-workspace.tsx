@@ -48,8 +48,16 @@ export type AuditWorkspaceProps = {
   history: (questionId: string) => Promise<HistoryRow[]>;
 };
 
-const timeFmt = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
-const dateTimeFmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+const timeFmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+const dateTimeFmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 export function AuditWorkspace(props: AuditWorkspaceProps) {
   const { questions, scenes, domains, readOnly, save } = props;

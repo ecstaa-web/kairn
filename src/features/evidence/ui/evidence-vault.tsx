@@ -40,6 +40,7 @@ type Phase =
   | { kind: "done"; status: string; name: string };
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
   day: "numeric",
   month: "long",
   year: "numeric",

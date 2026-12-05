@@ -20,7 +20,11 @@ type Member = {
 type Invite = { id: string; email: string; roleLabel: string; expiresAt: string };
 type Res = { ok: boolean; error?: string };
 
-const dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
+const dateFmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "numeric",
+  month: "long",
+});
 
 export function TeamManager({
   members,
