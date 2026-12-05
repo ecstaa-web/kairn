@@ -15,10 +15,10 @@ Statuts : ☐ à faire · ◐ en cours · ☑ fait (vérifié par exécution).
 
 ## Phase 2 — Design system
 
-- ☐ **D1** Jetons couleur/typo/espacement/motion en variables CSS, thèmes sombre et clair.
-- ☐ **D2** Composants de base documentés dans Storybook avec leurs états.
-- ☐ **D3** axe-core sans violation sur les stories et les pages.
-- ☐ **D4** Mouvement réduit : préférence système + interrupteur ; aucune animation de déplacement en mode réduit.
+- ☑ **D1** Jetons couleur/typo/espacement/motion en variables CSS, thèmes sombre et clair.
+- ☑ **D2** Composants de base documentés dans Storybook avec leurs états.
+- ☑ **D3** axe-core sans violation sur les stories et les pages.
+- ☑ **D4** Mouvement réduit : préférence système + interrupteur ; aucune animation de déplacement en mode réduit.
 
 ## Phase 3 — Vitrine
 

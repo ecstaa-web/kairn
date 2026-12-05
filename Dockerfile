@@ -4,7 +4,10 @@ FROM node:22-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json prisma.config.ts ./
 COPY prisma ./prisma
-RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts && npx prisma generate
+# Le secret « ca » (facultatif) permet de construire derrière un proxy d'entreprise TLS.
+RUN --mount=type=cache,target=/root/.npm --mount=type=secret,id=ca,required=false \
+    if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca npm_config_cafile=/run/secrets/ca; fi; \
+    npm ci --ignore-scripts && npx prisma generate
 
 # ─── Étape 2 : build ──────────────────────────────────────────────────────────
 FROM node:22-bookworm-slim AS build

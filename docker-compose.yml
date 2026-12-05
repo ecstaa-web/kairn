@@ -33,6 +33,7 @@ services:
     ports: ["8025:8025"]
 
   migrate:
+    image: kairn:local
     build: .
     environment: *app-env
     command:
@@ -41,7 +42,7 @@ services:
       db: { condition: service_healthy }
 
   app:
-    build: .
+    image: kairn:local
     environment: *app-env
     ports: ["3000:3000"]
     volumes: [storage:/app/storage]
@@ -49,7 +50,7 @@ services:
       migrate: { condition: service_completed_successfully }
 
   worker:
-    build: .
+    image: kairn:local
     environment: *app-env
     command: ["npx", "tsx", "--conditions=react-server", "scripts/worker.ts"]
     volumes: [storage:/app/storage]

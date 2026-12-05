@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import { company } from "@/config/company";
+import { monaSans, mono } from "@/design-system/fonts";
+import { Providers } from "@/design-system/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,12 +14,13 @@ export const metadata: Metadata = {
   description: company.promise,
   applicationName: company.productName,
   manifest: "/manifest.webmanifest",
+  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#07080C" },
-    { media: "(prefers-color-scheme: light)", color: "#F7F7FA" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F7FB" },
   ],
   colorScheme: "dark light",
 };
@@ -28,14 +29,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const store = await cookies();
   const theme = store.get("kairn_theme")?.value === "light" ? "light" : "dark";
   const motion = store.get("kairn_motion")?.value === "reduced" ? "reduced" : "auto";
+  const sound = store.get("kairn_sound")?.value === "on";
   return (
     <html
       lang="fr"
       data-theme={theme}
       data-motion={motion}
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${monaSans.variable} ${mono.variable}`}
+      suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body className="grain">
+        <a href="#contenu" className="skip-link">
+          Aller au contenu
+        </a>
+        <Providers motion={motion} sound={sound}>
+          {children}
+        </Providers>
+      </body>
     </html>
   );
 }

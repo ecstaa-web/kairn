@@ -16,3 +16,6 @@ next-env.d.ts
 /src/generated/
 .DS_Store
 *.log
+
+*storybook.log
+AGENTS.md
