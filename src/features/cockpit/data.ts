@@ -54,7 +54,11 @@ export async function getCockpit(ctx: Ctx) {
       kind: "action" as const,
     }));
 
-  const first = snapshots[0]?.global ?? null;
+  // Progression mesurée depuis un instantané d'au moins un jour (le tout premier, saisi sur quelques réponses, serait trompeur s'il date d'aujourd'hui).
+  const base =
+    snapshots.find((s) => s.global !== null && Date.now() - s.createdAt.getTime() >= 86_400_000) ??
+    null;
+  const first = base?.global ?? null;
   const last = view.score.global;
   return {
     ...view,
@@ -62,7 +66,7 @@ export async function getCockpit(ctx: Ctx) {
     level: levelFor(last),
     history: snapshots.map((s) => ({ at: s.createdAt.toISOString(), score: s.global })),
     progressSinceStart: first !== null && last !== null ? last - first : null,
-    sinceDate: snapshots[0]?.createdAt ?? null,
+    sinceDate: base?.createdAt ?? null,
     topActions: actions.slice(0, 3),
     openActions: actions.length,
     blocked: actions.filter((a) => a.status === "BLOCKED").length,

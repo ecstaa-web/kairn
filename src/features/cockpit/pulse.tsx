@@ -7,7 +7,11 @@ import { duration, ease } from "@/design-system/motion/tokens";
 
 type Point = { at: string; score: number | null };
 
-const fmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
+const fmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "numeric",
+  month: "long",
+});
 
 /**
  * Pouls Kairn : la trajectoire du score, tracée de gauche à droite, avec un point vivant
