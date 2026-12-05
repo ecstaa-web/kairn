@@ -57,6 +57,19 @@ test("inscription → onboarding → audit avec sauvegarde automatique → plan 
     page.getByRole("article").first().getByRole("radio", { name: "Non", exact: true }),
   ).toBeChecked();
 
+  // Dépôt d'une preuve : envoi, analyse, puis téléchargement disponible.
+  await page.goto("/app/preuves");
+  await page
+    .getByLabel("Fichier de preuve")
+    .setInputFiles({
+      name: "attestation-mfa.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.7\nPreuve fictive\n%%EOF"),
+    });
+  await page.getByRole("button", { name: "Déposer" }).click();
+  await expect(page.getByText("Saine")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Télécharger attestation mfa/ })).toBeVisible();
+
   await page.goto("/app/plan");
   await expect(page.getByRole("heading", { name: /Plan d'action/ })).toBeVisible();
   const before = await page.getByRole("img", { name: /Score global/ }).getAttribute("aria-label");
