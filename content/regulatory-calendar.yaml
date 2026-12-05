@@ -1,0 +1,28 @@
+# Échéances réglementaires. Statut : verified (source officielle consultée) | hypothesis (à vérifier).
+# Brouillon, à valider par un professionnel. Relevé le 2026-12-05.
+events:
+  - key: einvoicing-reception
+    domain: einvoicing
+    date: 2026-09-01
+    title: Réception des factures électroniques obligatoire pour toutes les entreprises
+    status: verified
+    source: https://www.impots.gouv.fr/professionnel/questions/partir-de-quand-suis-je-concerne-par-la-reforme-de-la-facturation
+  - key: einvoicing-emission-large
+    domain: einvoicing
+    date: 2026-09-01
+    title: Émission et e-reporting obligatoires pour les grandes entreprises et ETI
+    status: verified
+    source: https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-electronique-pour-les-entreprises
+  - key: einvoicing-emission-sme
+    domain: einvoicing
+    date: 2027-09-01
+    title: Émission et e-reporting obligatoires pour les PME, TPE et micro-entreprises
+    status: verified
+    appliesTo: { maxHeadcount: 249 }
+    source: https://www.impots.gouv.fr/professionnel/questions/partir-de-quand-suis-je-concerne-par-la-reforme-de-la-facturation
+  - key: nis2-transposition
+    domain: nis2
+    date: null
+    title: "Transposition de NIS2 (loi « Résilience ») : adoptée en première lecture à l'Assemblée le 17/11/2026, promulgation attendue"
+    status: hypothesis
+    source: https://www.leto.legal/news/nis-2-loi-resilience-adoptee-assemblee-464-voix-17-novembre-2026

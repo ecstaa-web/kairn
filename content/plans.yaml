@@ -1,0 +1,38 @@
+# Offres (montants HT). Paramétrables sans toucher au code.
+currency: EUR
+annualDiscountMonths: 2
+plans:
+  - key: essentiel
+    name: "Essentiel"
+    headcount: { min: 10, max: 49 }
+    monthly: 300
+    setup: 1500
+    pitch: "Pour les PME qui veulent un cap clair et des preuves en ordre."
+    features:
+      - Audit initial sur les 4 domaines
+      - Plan d'action priorisé
+      - Coffre de preuves et rappels d'expiration
+      - Rapport trimestriel
+  - key: pilotage
+    name: "Pilotage"
+    headcount: { min: 50, max: 149 }
+    monthly: 550
+    setup: 2200
+    highlighted: true
+    pitch: "Un consultant dédié et une page de confiance pour vos clients."
+    features:
+      - Tout Essentiel
+      - Consultant dédié, point mensuel
+      - Page de confiance « Kairn Vérifié »
+      - Rapport mensuel et mode présentation
+  - key: maitrise
+    name: "Maîtrise"
+    headcount: { min: 150, max: 250 }
+    monthly: 800
+    setup: 3000
+    pitch: "Pour les structures exposées à NIS2 et aux exigences de grands donneurs d'ordre."
+    features:
+      - Tout Pilotage
+      - Veille NIS2 et préparation aux audits clients
+      - Comparaison sectorielle
+      - Accompagnement incident (sur devis)

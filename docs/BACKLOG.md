@@ -4,7 +4,8 @@ Statuts : ☐ à faire · ◐ en cours · ☑ fait (vérifié par exécution).
 
 ## Phase 1 — Socle
 
-- ☐ **S1 Qualité** : `npm run lint`, `typecheck`, `test`, `build` passent en local et en CI.
+- ◐ **S1 Qualité** : `npm run lint`, `typecheck`, `test`, `build` passent en local et en CI.
+  Vérifié en local ; la CI GitHub Actions n'a pas encore tourné (dépôt distant non créé).
 - ☑ **S2 Environnement** : démarrage refusé si une variable requise manque ou si une clé Stripe `sk_live_` est fournie.
 - ☑ **S3 Auth** : connexion par email + mot de passe Argon2id ; message d'erreur générique ; verrouillage après 5 échecs (1 min, puis 5, puis 15) ; TOTP obligatoire pour SUPER_ADMIN et CONSULTANT.
 - ☑ **S4 RBAC** : matrice rôle × permission dans un fichier unique, testée exhaustivement.
@@ -22,11 +23,14 @@ Statuts : ☐ à faire · ◐ en cours · ☑ fait (vérifié par exécution).
 
 ## Phase 3 — Vitrine
 
-- ☐ **V1** Accueil en 9 scènes, lisible et complet sans JavaScript d'animation.
-- ☐ **V2** Cairn 3D chargé en différé, repli statique si WebGL indisponible ou mouvement réduit.
-- ☐ **V3** Diagnostic gratuit 10 questions → score + 3 actions prioritaires → email avec consentement explicite → lead CRM.
-- ☐ **V4** Pages secteurs générées depuis `content/sectors/` ; pages légales ; blog.
-- ☐ **V5** Lighthouse CI : LCP < 2,5 s, CLS < 0,05, TBT < 300 ms, accessibilité ≥ 95.
+- ☑ **V1** Accueil en 9 scènes, lisible et complet sans JavaScript d'animation.
+- ☑ **V2** Cairn 3D chargé en différé, repli statique si WebGL indisponible ou mouvement réduit.
+- ☑ **V3** Diagnostic gratuit 10 questions → score + 3 actions prioritaires → email avec consentement explicite → lead CRM.
+- ☑ **V4** Pages secteurs générées depuis `content/sectors/` ; pages légales ; blog.
+- ◐ **V5** Lighthouse CI : LCP < 2,5 s, CLS < 0,05, TBT < 300 ms, accessibilité ≥ 95.
+  Desktop : tenu sur 5 pages (LCP 0,7–0,8 s, CLS 0, TBT ≤ 6 ms, scores 98–100). Mobile en bridage réel
+  (CPU ×4, 4G lente) : LCP 1,6–1,7 s et CLS ≤ 0,024 tenus ; **TBT 250–620 ms, au-dessus du budget**
+  (coût de base React/Next + hydratation de l'accueil). Assertion en avertissement, voir D-020.
 
 ## Phase 4 — Cœur métier
 

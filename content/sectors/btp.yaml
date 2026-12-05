@@ -1,0 +1,16 @@
+slug: btp
+name: "BTP"
+priority: 1
+title: "La conformité du BTP, posée pierre par pierre"
+lead: "Situations de travaux, sous-traitance en cascade, donneurs d'ordre exigeants. Kairn vous dit ce qui manque et vous aide à le prouver."
+stakes:
+  - title: "Des factures qui changent de forme"
+    text: "Vos situations de travaux et vos retenues de garantie passent elles aussi par la facturation électronique. Mieux vaut vérifier que votre logiciel suit."
+  - title: "Des donneurs d'ordre qui demandent des preuves"
+    text: "Les grands comptes exigent de plus en plus une attestation de sécurité de leurs sous-traitants. Une page de confiance y répond en un lien."
+  - title: "Des chantiers connectés, donc exposés"
+    text: "Tablettes de chantier, accès à distance, messageries partagées : chaque compte sans double authentification est une porte ouverte."
+example: { company: Batisud Construction, headcount: 85, before: 41, after: 78, weeks: 10 }
+testimonial:
+  quote: "On savait qu'on était en retard sur la facture électronique. En un mois, on avait un plan et nos premières preuves."
+  author: "Claude L., dirigeant d'une entreprise de gros œuvre (témoignage fictif)"

@@ -38,3 +38,15 @@ Worker ↔ SMTP · visiteurs anonymes ↔ pages publiques (vitrine, diagnostic, 
 
 ## Signalement
 Écrire à l'adresse sécurité définie dans `src/config/company.ts` (fictive). `/.well-known/security.txt` publié.
+
+## Vitrine (phase 3)
+
+- **Diagnostic public** : réponses validées par Zod (exactement les 10 questions publiées), limitation
+  de débit par IP hachée (20/h), jeton de rattachement email signé HMAC (un identifiant deviné ne
+  suffit pas), consentements versionnés et horodatés, journal d'audit.
+- **Markdown** (pages légales, blog) : fichiers du dépôt uniquement ; le HTML brut est échappé au
+  rendu (`marked` avec renderer `html` neutralisé).
+- **Désinscription** : jeton HMAC sans état, page de confirmation + POST en un clic (RFC 8058),
+  idempotente, journalisée ; la liste de suppression est vérifiée à chaque envoi marketing.
+- **security.txt** (RFC 9116) servi sur `/.well-known/security.txt`.
+- **Aucun traceur** : parrainage par paramètre de lien, pas de cookie (D-019).

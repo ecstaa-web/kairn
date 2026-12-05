@@ -1,0 +1,16 @@
+slug: comptabilite
+name: "Cabinets comptables"
+priority: 1
+title: "Montrez à vos clients que vous êtes prêts"
+lead: "Vous accompagnez vos clients sur la facturation électronique. Kairn vous aide à appliquer la même rigueur à votre propre cabinet, et à le prouver."
+stakes:
+  - title: "Les données de vos clients, votre premier actif"
+    text: "Bilans, fiches de paie, relevés bancaires. Le RGPD vous impose de savoir où elles sont et qui y accède."
+  - title: "Une cible de choix pour l'hameçonnage"
+    text: "Faux ordres de virement, usurpation d'un client, pièce jointe piégée. La sensibilisation de l'équipe se mesure et se prouve."
+  - title: "Prescripteur Kairn"
+    text: "Recommandez Kairn à vos clients, suivez leurs progrès avec leur accord et percevez une commission transparente."
+example: { company: ComptaPro Conseil, headcount: 24, before: 55, after: 86, weeks: 8 }
+testimonial:
+  quote: "Nos clients nous demandaient si nous étions prêts. Aujourd'hui, nous leur envoyons notre page de confiance."
+  author: "Morgane R., expert-comptable associée (témoignage fictif)"

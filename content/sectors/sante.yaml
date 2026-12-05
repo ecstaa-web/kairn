@@ -1,0 +1,13 @@
+slug: sante
+name: "Santé et médico-social"
+priority: 2
+title: "Des données sensibles, une exigence de preuve"
+lead: "Données de santé, continuité des soins, établissements souvent visés par les rançongiciels. Kairn structure votre mise en conformité."
+stakes:
+  - title: "Des données de santé"
+    text: "Ce sont des données sensibles au sens du RGPD, avec des obligations renforcées d'hébergement et d'accès."
+  - title: "La continuité avant tout"
+    text: "Un incident peut interrompre la prise en charge. Le plan de continuité se prépare avant, pas pendant."
+  - title: "NIS2 en ligne de mire"
+    text: "Une partie du secteur de la santé entre dans le champ de NIS2. Vérifiez votre situation, à titre indicatif tant que la loi n'est pas promulguée."
+example: { company: Exemple Santé, headcount: 120, before: 44, after: 76, weeks: 12 }

@@ -103,7 +103,7 @@ export function ScoreRing({
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
           <div
-            className="tabular leading-none font-[680] tracking-[-0.05em]"
+            className="leading-none font-[680] tracking-[-0.05em]"
             style={{ fontSize: size * 0.28, fontStretch: "112%" }}
           >
             {score === null ? "–" : <Counter value={score} durationS={duration.slow * 1.6} />}

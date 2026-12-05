@@ -6,9 +6,9 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"),
-      "@content": path.resolve(__dirname, "content"),
-      "server-only": path.resolve(__dirname, "tests/support/empty.ts"),
+      "@": path.resolve(import.meta.dirname, "src"),
+      "@content": path.resolve(import.meta.dirname, "content"),
+      "server-only": path.resolve(import.meta.dirname, "tests/support/empty.ts"),
     },
   },
   test: {

@@ -1,0 +1,45 @@
+{
+  "$comment": "Chiffres de la vitrine. Chaque entrée : valeur, libellé, source, URL, date de publication et date de relevé. Relevés le 2026-12-05.",
+  "items": [
+    {
+      "key": "ransomware_sme_share",
+      "value": 37,
+      "unit": "%",
+      "label": "des victimes de rançongiciels connues de l'ANSSI en 2024 étaient des TPE, PME ou ETI",
+      "source": "ANSSI, Panorama de la cybermenace 2024",
+      "url": "https://cyber.gouv.fr/publications/panorama-de-la-cybermenace-2024",
+      "publishedAt": "2025-03-11",
+      "retrievedAt": "2026-12-05"
+    },
+    {
+      "key": "assistance_requests",
+      "value": 420000,
+      "unit": "",
+      "label": "demandes d'assistance reçues par Cybermalveillance.gouv.fr en 2024 (+50 % en un an)",
+      "source": "Cybermalveillance.gouv.fr, rapport d'activité 2024",
+      "url": "https://www.cybermalveillance.gouv.fr/medias/2025/03/CP_RA_VF.pdf",
+      "publishedAt": "2025-03-27",
+      "retrievedAt": "2026-12-05"
+    },
+    {
+      "key": "gdpr_max_fine",
+      "value": 4,
+      "unit": "%",
+      "label": "du chiffre d'affaires mondial (ou 20 M€) : plafond des amendes RGPD",
+      "source": "Règlement (UE) 2016/679, article 83",
+      "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32016R0679",
+      "publishedAt": "2016-04-27",
+      "retrievedAt": "2026-12-05"
+    },
+    {
+      "key": "einvoicing_reception",
+      "value": 100,
+      "unit": "%",
+      "label": "des entreprises doivent pouvoir recevoir des factures électroniques depuis le 1er septembre 2026",
+      "source": "impots.gouv.fr, réforme de la facturation électronique",
+      "url": "https://www.impots.gouv.fr/professionnel/questions/partir-de-quand-suis-je-concerne-par-la-reforme-de-la-facturation",
+      "publishedAt": "2026-09-01",
+      "retrievedAt": "2026-12-05"
+    }
+  ]
+}

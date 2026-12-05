@@ -60,10 +60,10 @@
   --accent-fg: #ffffff;
   --glow: rgb(79 70 229 / 0.18);
 
-  --ok: #0c7a4c;
-  --ok-soft: rgb(12 122 76 / 0.1);
-  --warn: #965800;
-  --warn-soft: rgb(150 88 0 / 0.1);
+  --ok: #0a6b42;
+  --ok-soft: rgb(10 107 66 / 0.1);
+  --warn: #8a5000;
+  --warn-soft: rgb(138 80 0 / 0.1);
   --crit: #c01f32;
   --crit-soft: rgb(192 31 50 / 0.08);
 

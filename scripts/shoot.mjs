@@ -16,6 +16,16 @@ const errors = [];
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(`http://localhost:3000${path}`, { waitUntil: "networkidle" });
+// Défilement progressif : déclenche les animations d'entrée et les compteurs avant la capture.
+if (full === "true") {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 500) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    window.scrollTo(0, 0);
+  });
+}
 await page.waitForTimeout(2500);
 await page.screenshot({ path: out, fullPage: full === "true" });
 if (errors.length) console.log("ERREURS CONSOLE:\n" + errors.join("\n"));

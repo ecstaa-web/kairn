@@ -1,0 +1,19 @@
+# Paramètres du scoring (brouillon, à valider par un professionnel).
+version: 2026.12
+answerValues: { yes: 1, partial: 0.5, no: 0, unknown: 0 }
+criticalityMultiplier: { 1: 1, 2: 1.5, 3: 2 }
+criticalCap: 60
+domainWeights:
+  einvoicing: 1.2
+  cyber: 1.5
+  gdpr: 1
+  nis2: 0.5
+domains:
+  einvoicing: { label: Facturation électronique, short: E-facture }
+  cyber: { label: Socle cyber, short: Cyber }
+  gdpr: { label: RGPD, short: RGPD }
+  nis2: { label: Veille NIS2, short: NIS2 }
+levels:
+  - { key: foundations, label: Fondations, min: 0 }
+  - { key: mastered, label: Maîtrisé, min: 60 }
+  - { key: exemplary, label: Exemplaire, min: 85 }

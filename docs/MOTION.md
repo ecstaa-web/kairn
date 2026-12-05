@@ -7,8 +7,8 @@ Sinon, elle n'existe pas.
 | Usage | Bibliothèque |
 | ----- | ------------ |
 | Transitions d'interface, layout, présences | Motion (`motion/react`) |
-| Storytelling au scroll, épinglage | GSAP + ScrollTrigger |
-| Défilement fluide (vitrine uniquement) | Lenis, synchronisé au ticker GSAP |
+| Storytelling au scroll, épinglage | `position: sticky` + `useScrollProgress` (natif, rAF) ; GSAP + ScrollTrigger pour la parallaxe desktop, chargés à la demande |
+| Défilement fluide (vitrine, desktop à pointeur fin) | Lenis, chargé à la demande ; défilement natif au tactile |
 | Objet 3D hero | React Three Fiber + drei, chargé en différé |
 | Transitions de route | View Transitions API (si disponible) + `layoutId` |
 
@@ -65,3 +65,10 @@ Désactivés par défaut, activables dans les réglages, volume 0,15. Trois sons
 | Fréquence | 60 i/s visées, pas de tâche longue > 50 ms pendant le scroll |
 
 Contrôle : `npm run lhci` (Lighthouse CI) en CI et en local.
+
+## Budget mobile
+
+Sur mobile, aucune bibliothèque de défilement n'est chargée : la progression se calcule en natif
+(scroll passif, `getBoundingClientRect` limité à une mesure par image, rien hors écran). La 3D n'est
+jamais lancée sur un moteur WebGL logiciel (SwiftShader, llvmpipe) : l'image statique la remplace.
+Les scènes de l'accueil sont des frontières `Suspense` pour une hydratation par morceaux.

@@ -51,8 +51,8 @@ Thème sombre par défaut. Toutes les valeurs sont des variables CSS (`src/desig
 | Texte discret (`--fg-subtle`)           | `#8A90A0`               | `#5F6576`            |
 | Accent Iris (`--accent`)                | `#7B7BFF`               | `#4F46E5`            |
 | Accent texte sur accent (`--accent-fg`) | `#07080C`               | `#FFFFFF`            |
-| Sain « mousse » (`--ok`)                | `#3DDC97`               | `#0C7A4C`            |
-| Attention « ambre » (`--warn`)          | `#FFB547`               | `#965800`            |
+| Sain « mousse » (`--ok`)                | `#3DDC97`               | `#0A6B42`            |
+| Attention « ambre » (`--warn`)          | `#FFB547`               | `#8A5000`            |
 | Critique « braise » (`--crit`)          | `#FF6B78`               | `#C01F32`            |
 
 Tous les couples texte/fond visent ≥ 4,5:1 (≥ 3:1 pour les grands titres et les éléments graphiques),

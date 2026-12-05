@@ -1,0 +1,13 @@
+slug: services
+name: "Services aux entreprises"
+priority: 2
+title: "Rassurez vos clients avant qu'ils ne le demandent"
+lead: "Conseil, ingénierie, informatique. Vos clients attendent des garanties ; Kairn vous aide à les apporter, preuves à l'appui."
+stakes:
+  - title: "Les questionnaires sécurité de vos clients"
+    text: "Répondre une fois, proprement, puis partager votre page de confiance à chaque nouvel appel d'offres."
+  - title: "Des accès partout"
+    text: "Télétravail, outils en ligne, comptes partagés. La gestion des accès est le premier chantier."
+  - title: "Des données confiées"
+    text: "Vous traitez souvent des données pour le compte de vos clients : le contrat de sous-traitance RGPD est indispensable."
+example: { company: Exemple Conseil, headcount: 30, before: 52, after: 84, weeks: 8 }

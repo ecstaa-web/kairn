@@ -1,0 +1,13 @@
+slug: commerce
+name: "Commerce et distribution"
+priority: 2
+title: "Facturez, encaissez, protégez vos données clients"
+lead: "Fichiers clients, paiements, e-commerce. Kairn vous aide à sécuriser ce qui compte et à passer la facturation électronique sereinement."
+stakes:
+  - title: "Des fichiers clients à protéger"
+    text: "Programmes de fidélité, newsletters, livraisons. Chaque donnée personnelle doit avoir une raison d'être et une durée de conservation."
+  - title: "E-reporting des ventes"
+    text: "Vos ventes aux particuliers feront l'objet d'une transmission de données à l'administration. Votre caisse et votre logiciel doivent suivre."
+  - title: "Des fournisseurs nombreux"
+    text: "Chaque fournisseur vous adressera des factures électroniques. Leur réception doit être organisée."
+example: { company: Exemple Distribution, headcount: 40, before: 47, after: 80, weeks: 9 }

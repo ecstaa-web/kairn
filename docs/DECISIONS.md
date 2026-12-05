@@ -111,3 +111,37 @@ les scripts restent verrouillés. Le nonce impose un rendu dynamique de chaque p
 
 `@storybook/nextjs-vite`, addons a11y (tests axe en erreur) et docs. Barres d'outils « Thème » et
 « Mouvement » pour voir chaque composant en sombre/clair et en mouvement réduit.
+
+## D-018 Vérification des hypothèses réglementaires (relevé du 2026-12-05)
+- **Facturation électronique** — confirmé par impots.gouv.fr et economie.gouv.fr : réception
+  obligatoire pour toutes les entreprises depuis le 1er septembre 2026 ; émission et e-reporting
+  pour les GE/ETI à la même date, pour les PME/TPE au 1er septembre 2027.
+- **NIS2** — la loi « Résilience » a été adoptée en première lecture à l'Assemblée nationale le
+  17 novembre 2026 ; une commission mixte paritaire et la promulgation restent à venir. La France
+  n'a donc pas encore de texte transposé en vigueur : l'applicabilité reste **indicative**.
+- **Chiffres de la vitrine** — ANSSI (37 % des victimes de rançongiciels connues en 2024 sont des
+  TPE/PME/ETI), Cybermalveillance.gouv.fr (≈ 420 000 demandes d'assistance en 2024), RGPD art. 83.
+  Tous sont dans `content/stats.json` avec source, URL et dates.
+
+## D-019 Parrainage sans cookie
+
+Un cookie d'attribution d'affiliation n'est pas clairement exempté de consentement (CNIL). Plutôt
+qu'un bandeau, l'attribution passe par le lien lui-même : le prescripteur partage
+`/diagnostic?ref=CODE` (ou `/inscription?ref=CODE`) ; le code est validé (format, existence) puis
+rattaché au lead. Aucun traceur, la page Cookies reste « strictement nécessaires uniquement ».
+
+## D-020 Mesure de performance et budget mobile
+
+- Lighthouse « simulé » (Lantern) sur `localhost` compte tout le JavaScript exécuté avant la première
+  peinture comme bloquant et annonce un LCP de 3–4 s alors que le LCP observé est de 0,15–0,4 s.
+  Le profil mobile utilise donc le bridage réel (`throttlingMethod: devtools`).
+- Desktop : budgets bloquants. Mobile : LCP et CLS bloquants, TBT en avertissement (250–620 ms
+  mesurés, voir BACKLOG V5). Pistes : réduire le JavaScript client de l'accueil (scènes en
+  composants serveur, animations CSS au lieu de Motion), découper Radix.
+- La détection WebGL écarte les moteurs logiciels : sans GPU, la scène 3D coûtait 23 s de TBT.
+
+## D-021 Typographie française et chiffres
+
+Les contenus passent par `frenchSpacing` (espaces insécables avant « : ; ? ! » et dans les
+guillemets). Les chiffres tabulaires de Mona Sans ont un zéro barré : ils sont réservés aux
+tableaux et petits compteurs ; les grands chiffres d'affichage restent proportionnels.

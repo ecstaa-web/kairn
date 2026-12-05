@@ -50,8 +50,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Tests de bout en bout
         run: npm run test:e2e
-      - name: Lighthouse CI
+      - name: Lighthouse CI (desktop)
         run: npm run lhci
+      - name: Lighthouse CI (mobile, bridage réel)
+        run: npm run lhci:mobile
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

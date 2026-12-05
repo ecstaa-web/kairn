@@ -1,0 +1,73 @@
+# Diagnostic gratuit (vitrine) : 10 questions, une par écran. Brouillon, à valider par un professionnel.
+version: 2026.12
+questions:
+  - id: d-einv-receive
+    domain: einvoicing
+    weight: 2
+    criticality: 3
+    text: "Pouvez-vous déjà recevoir des factures électroniques via une plateforme agréée ?"
+    help: "Depuis le 1er septembre 2026, toute entreprise doit pouvoir les recevoir. Une facture PDF par email ne suffit plus."
+    action: "Choisir une plateforme agréée et l'activer pour la réception."
+  - id: d-einv-emit
+    domain: einvoicing
+    weight: 1
+    criticality: 2
+    text: "Votre logiciel de facturation saura-t-il émettre des factures au format électronique d'ici septembre 2027 ?"
+    help: "Les PME devront émettre leurs factures en format structuré à partir du 1er septembre 2027."
+    action: "Vérifier avec votre éditeur la feuille de route de la facturation électronique."
+  - id: d-einv-data
+    domain: einvoicing
+    weight: 1
+    criticality: 1
+    text: "Les fiches de vos clients contiennent-elles leur SIREN à jour ?"
+    help: "Le SIREN du client devient une mention obligatoire sur les factures électroniques."
+    action: "Compléter le SIREN de chaque client dans votre logiciel."
+  - id: d-cyber-mfa
+    domain: cyber
+    weight: 2
+    criticality: 3
+    text: "La double authentification est-elle activée sur les messageries et les comptes d'administration ?"
+    help: "C'est la mesure qui bloque la plupart des intrusions par vol de mot de passe."
+    action: "Activer la double authentification sur la messagerie et les comptes sensibles."
+  - id: d-cyber-backup
+    domain: cyber
+    weight: 2
+    criticality: 3
+    text: "Vos sauvegardes sont-elles déconnectées du réseau et testées régulièrement ?"
+    help: "Face à un rançongiciel, seule une sauvegarde hors ligne et vérifiée permet de repartir."
+    action: "Mettre en place une sauvegarde hors ligne et tester une restauration chaque trimestre."
+  - id: d-cyber-updates
+    domain: cyber
+    weight: 1
+    criticality: 2
+    text: "Les postes et serveurs reçoivent-ils les mises à jour de sécurité automatiquement ?"
+    help: "Une faille connue et non corrigée est la porte d'entrée la plus fréquente."
+    action: "Activer les mises à jour automatiques et suivre les postes en retard."
+  - id: d-cyber-training
+    domain: cyber
+    weight: 1
+    criticality: 1
+    text: "Vos équipes ont-elles été sensibilisées à l'hameçonnage cette année ?"
+    help: "L'hameçonnage reste la menace la plus signalée par les entreprises françaises."
+    action: "Organiser une session de sensibilisation de 30 minutes."
+  - id: d-gdpr-register
+    domain: gdpr
+    weight: 1
+    criticality: 2
+    text: "Tenez-vous un registre des traitements de données personnelles ?"
+    help: "Le registre liste les données que vous collectez, pourquoi, et combien de temps vous les gardez."
+    action: "Rédiger le registre des traitements à partir d'un modèle."
+  - id: d-gdpr-processors
+    domain: gdpr
+    weight: 1
+    criticality: 1
+    text: "Vos contrats avec vos prestataires informatiques encadrent-ils la protection des données ?"
+    help: "Un sous-traitant qui manipule vos données doit s'engager par écrit à les protéger."
+    action: "Ajouter une clause de sous-traitance RGPD aux contrats concernés."
+  - id: d-nis2-scope
+    domain: nis2
+    weight: 1
+    criticality: 1
+    text: "Savez-vous si votre entreprise ou vos clients seront concernés par NIS2 ?"
+    help: "Indicatif : la loi française qui transpose NIS2 n'est pas encore promulguée."
+    action: "Vérifier votre exposition à NIS2, directe ou via vos donneurs d'ordre."

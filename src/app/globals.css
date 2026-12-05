@@ -284,3 +284,52 @@
     transform: translateY(32px);
   }
 }
+
+/* Vitrine : révélation des mots du titre. L'opacité reste à 1 (le LCP n'attend pas l'animation),
+   seuls la position et le flou évoluent. */
+@keyframes word-rise {
+  from {
+    transform: translateY(0.38em);
+    filter: blur(10px);
+    opacity: 0.35;
+  }
+}
+@keyframes fade-up {
+  from {
+    transform: translateY(14px);
+    opacity: 0.2;
+  }
+}
+.word-rise {
+  animation: word-rise var(--dur-cinematic) var(--ease-out-expo) both;
+}
+.fade-up {
+  animation: fade-up var(--dur-slow) var(--ease-out-expo) both;
+}
+[data-motion="reduced"] .word-rise,
+[data-motion="reduced"] .fade-up {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-rise,
+  .fade-up {
+    animation: none;
+  }
+}
+
+@keyframes cairn-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.cairn-float {
+  animation: cairn-float 6s var(--ease-in-out) infinite;
+}
+[data-motion="reduced"] .cairn-float {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cairn-float {
+    animation: none;
+  }
+}

@@ -16,7 +16,7 @@ PostgreSQL. Un même code produit deux processus :
 ```mermaid
 flowchart LR
   subgraph Navigateur
-    V[Vitrine<br/>GSAP · Lenis · R3F]
+    V[Vitrine<br/>scroll natif · GSAP/Lenis desktop · R3F]
     A[Application<br/>Motion · Recharts]
     T[Trust Center / Rapport web<br/>lecture seule]
   end

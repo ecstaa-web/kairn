@@ -1,0 +1,16 @@
+slug: industrie
+name: "Industrie"
+priority: 1
+title: "Une usine qui tourne, des preuves qui suivent"
+lead: "Machines connectées, chaîne d'approvisionnement, clients soumis à NIS2. Kairn transforme la cybersécurité de votre PME industrielle en plan d'action concret."
+stakes:
+  - title: "Vos clients relèvent peut-être de NIS2"
+    text: "Même si vous n'êtes pas directement concernés, vos donneurs d'ordre vous demanderont des garanties de sécurité."
+  - title: "Un arrêt de production coûte cher"
+    text: "Un rançongiciel peut bloquer la production pendant des semaines. Sauvegardes hors ligne et segmentation réseau limitent l'impact."
+  - title: "Des fournisseurs à facturer autrement"
+    text: "La facturation électronique touche aussi vos achats : chaque fournisseur devra pouvoir vous adresser des factures structurées."
+example: { company: Mécanova Industrie, headcount: 160, before: 38, after: 74, weeks: 12 }
+testimonial:
+  quote: "Le plan d'action tenait sur une page. Le comité de direction a enfin compris où on en était."
+  author: "Yanis G., directeur général d'une PME de mécanique de précision (témoignage fictif)"
