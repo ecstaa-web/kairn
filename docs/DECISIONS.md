@@ -113,6 +113,7 @@ les scripts restent verrouillés. Le nonce impose un rendu dynamique de chaque p
 « Mouvement » pour voir chaque composant en sombre/clair et en mouvement réduit.
 
 ## D-018 Vérification des hypothèses réglementaires (relevé du 2026-12-05)
+
 - **Facturation électronique** — confirmé par impots.gouv.fr et economie.gouv.fr : réception
   obligatoire pour toutes les entreprises depuis le 1er septembre 2026 ; émission et e-reporting
   pour les GE/ETI à la même date, pour les PME/TPE au 1er septembre 2027.
@@ -145,3 +146,48 @@ rattaché au lead. Aucun traceur, la page Cookies reste « strictement nécessai
 Les contenus passent par `frenchSpacing` (espaces insécables avant « : ; ? ! » et dans les
 guillemets). Les chiffres tabulaires de Mona Sans ont un zéro barré : ils sont réservés aux
 tableaux et petits compteurs ; les grands chiffres d'affichage restent proportionnels.
+
+## D-022 Référentiel publié en un « Socle Kairn » figé
+
+Les quatre fichiers `content/referentials/*.yaml` sont assemblés en un seul paquet (clé `kairn`),
+publié comme `ReferentialVersion` avec un checksum SHA-256 calculé sur un JSON canonique (clés
+triées). La publication est idempotente ; un contenu modifié sous le même numéro reçoit un
+suffixe (`-2`). Chaque audit pointe vers sa version : modifier le YAML ne réécrit jamais un audit
+en cours ni un rapport passé.
+
+## D-023 PDF : pas d'interligne global avec @react-pdf
+
+Un `lineHeight` posé sur la page (ou sur une vue englobante) masque les textes calculés au rendu
+(`render`, utilisés pour « 1 / 2 ») et gonfle l'espacement des vues. Constaté par bissection,
+reproductible en 4.9.2. Le pied de page est donc fait de textes `fixed` en position absolue et
+aucun interligne global n'est défini. Le PDF embarque Mona Sans statique (`@fontsource/mona-sans`,
+WOFF), le moteur ne lisant pas les polices variables.
+
+## D-024 Niveaux de maturité alignés sur la santé
+
+Repérage (0), Fondations (30), Structuré (50), Maîtrisé (75), Exemplaire (90). Les seuils 50 et
+75 coïncident avec « À renforcer » et « Sous contrôle » : un même score ne peut plus afficher un
+niveau flatteur et un état critique. La progression affichée exige un point de départ vieux
+d'au moins un jour (pas de « −47 points » entre deux réponses du même matin).
+
+## D-025 Dates affichées en Europe/Paris
+
+Tous les `Intl.DateTimeFormat("fr-FR")` fixent `timeZone: "Europe/Paris"`. Sans cela, le serveur
+(UTC) et le navigateur (heure locale) rendent des heures différentes : erreur d'hydratation et
+dates décalées autour de minuit. Le produit vise des PME françaises ; un fuseau par organisation
+pourra venir plus tard.
+
+## D-026 Analyse antivirus en ligne, avant stockage
+
+L'upload attend le résultat du scan (signatures intégrées, ClamAV via `CLAMAV_HOST` si configuré)
+avant d'écrire le fichier : un fichier infecté n'atteint jamais le stockage et n'est jamais
+téléchargeable. Coût : quelques centaines de ms par fichier, acceptable à 15 Mo maximum. Un scan
+différé (job) laisserait une fenêtre où le fichier existe sans verdict.
+
+## D-027 Journal d'audit : condensat sur JSON canonique
+
+Le condensat de chaque entrée est calculé sur une sérialisation canonique (clés triées) : la
+colonne `jsonb` réordonne les clés, et un `JSON.stringify` brut rendait la chaîne invérifiable dès
+qu'une métadonnée comportait plusieurs clés. Les entrées écrites avant ce correctif dans une base
+de développement peuvent être signalées comme rompues ; repartir d'une base neuve
+(`npm run db:reset`). Aucune base de production n'existait avant ce changement.

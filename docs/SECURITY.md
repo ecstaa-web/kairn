@@ -3,25 +3,28 @@
 Cible : OWASP ASVS niveau 2, OWASP Top 10 2021.
 
 ## Actifs
+
 Réponses d'audit et preuves des clients (confidentielles), identités et sessions, secrets TOTP,
 données de facturation, journal d'audit, liens de partage, pages Trust Center.
 
 ## Frontières de confiance
+
 Navigateur ↔ Next.js · Next.js ↔ PostgreSQL · Next.js ↔ stockage objet · Stripe → webhooks ·
 Worker ↔ SMTP · visiteurs anonymes ↔ pages publiques (vitrine, diagnostic, Trust Center, rapport).
 
 ## STRIDE
 
-| Menace | Exemple | Contre-mesures |
-| ------ | ------- | -------------- |
-| **S**poofing | Vol de session, bourrage d'identifiants | Argon2id, verrouillage progressif, limitation de débit IP+email, TOTP obligatoire admin/consultant, cookies `__Host-` HttpOnly Secure SameSite=Lax, rotation de session |
-| **T**ampering | Modifier la réponse d'une autre org (IDOR), rejouer un webhook | `tenantDb` + `authorize` sur chaque requête, validation Zod, signature Stripe + idempotence, journal d'audit chaîné et non modifiable |
-| **R**epudiation | « Ce n'est pas moi qui ai publié ce rapport » | Journal d'audit (acteur, action, cible, IP hachée, horodatage), immuable |
-| **I**nformation disclosure | Fuite via logs, lien de partage deviné, preuve téléchargée par un tiers | Logs sans PII ni secrets (redaction pino), jetons 256 bits signés HMAC, expirables et révocables, téléchargements via route contrôlée, chiffrement des secrets au repos, prescripteur sans accès aux données sans consentement |
-| **D**enial of service | Flood du diagnostic public ou du login, upload géant | Limitation de débit, taille max d'upload, pagination, timeouts |
-| **E**levation of privilege | Contributeur qui accède à la facturation, client qui appelle une route admin | RBAC centralisé (`permissions.ts`), contrôle côté serveur systématique, tests de matrice de permissions |
+| Menace                     | Exemple                                                                      | Contre-mesures                                                                                                                                                                                                                 |
+| -------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **S**poofing               | Vol de session, bourrage d'identifiants                                      | Argon2id, verrouillage progressif, limitation de débit IP+email, TOTP obligatoire admin/consultant, cookies `__Host-` HttpOnly Secure SameSite=Lax, rotation de session                                                        |
+| **T**ampering              | Modifier la réponse d'une autre org (IDOR), rejouer un webhook               | `tenantDb` + `authorize` sur chaque requête, validation Zod, signature Stripe + idempotence, journal d'audit chaîné et non modifiable                                                                                          |
+| **R**epudiation            | « Ce n'est pas moi qui ai publié ce rapport »                                | Journal d'audit (acteur, action, cible, IP hachée, horodatage), immuable                                                                                                                                                       |
+| **I**nformation disclosure | Fuite via logs, lien de partage deviné, preuve téléchargée par un tiers      | Logs sans PII ni secrets (redaction pino), jetons 256 bits signés HMAC, expirables et révocables, téléchargements via route contrôlée, chiffrement des secrets au repos, prescripteur sans accès aux données sans consentement |
+| **D**enial of service      | Flood du diagnostic public ou du login, upload géant                         | Limitation de débit, taille max d'upload, pagination, timeouts                                                                                                                                                                 |
+| **E**levation of privilege | Contributeur qui accède à la facturation, client qui appelle une route admin | RBAC centralisé (`permissions.ts`), contrôle côté serveur systématique, tests de matrice de permissions                                                                                                                        |
 
 ## Contrôles transverses
+
 - **En-têtes** : CSP à nonce (`script-src 'self' 'nonce-…' 'strict-dynamic'`), `frame-ancestors 'none'`,
   HSTS 2 ans + preload, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
   `Permissions-Policy` restrictive, `Cross-Origin-Opener-Policy: same-origin`.
@@ -37,6 +40,7 @@ Worker ↔ SMTP · visiteurs anonymes ↔ pages publiques (vitrine, diagnostic, 
 - **Dépendances** : `npm audit --audit-level=high` en CI.
 
 ## Signalement
+
 Écrire à l'adresse sécurité définie dans `src/config/company.ts` (fictive). `/.well-known/security.txt` publié.
 
 ## Vitrine (phase 3)
@@ -50,3 +54,27 @@ Worker ↔ SMTP · visiteurs anonymes ↔ pages publiques (vitrine, diagnostic, 
   idempotente, journalisée ; la liste de suppression est vérifiée à chaque envoi marketing.
 - **security.txt** (RFC 9116) servi sur `/.well-known/security.txt`.
 - **Aucun traceur** : parrainage par paramètre de lien, pas de cookie (D-019).
+
+## Cœur métier (phase 4)
+
+- **Isolation** : chaque service reçoit le contexte serveur et passe par `tenantDb` ; tests API
+  dédiés (lecture, modification, partage et téléchargement du bien d'une autre organisation →
+  introuvable). Les routes de téléchargement répondent 404, pas 403, pour ne rien révéler.
+- **Droits** : `assertCan` dans chaque service, en plus des contrôles de page ; un contributeur ne
+  génère, n'exporte ni ne partage ; le prescripteur n'accède à aucune donnée client.
+- **Preuves** : type réel par octets magiques (l'extension annoncée doit concorder), liste
+  blanche, 15 Mo, nom assaini, clé de stockage aléatoire, SHA-256 vérifié au téléchargement, scan
+  avant stockage (D-026), réponse `attachment` + `nosniff` + `CSP: sandbox` + `no-store`.
+- **Invitations et réinitialisations** : jetons aléatoires, stockés hachés, usage unique garanti par
+  une mise à jour conditionnelle (pas de double acceptation concurrente), expiration 7 jours,
+  limitation à 30 invitations par jour et par organisation.
+- **Liens de partage de rapport** : jeton signé HMAC, condensat seul en base, durée 1 à 90 jours,
+  révocable, compteur de vues ; page servie avec `Referrer-Policy: no-referrer`,
+  `X-Robots-Tag: noindex` et `Cache-Control: private, no-store`. Le contenu est figé : un lien ne
+  révèle jamais l'état actuel de l'audit.
+- **CSV** : cellules commençant par `= + - @` (et tabulation, retour chariot) préfixées d'une
+  apostrophe contre l'injection de formules.
+- **Journal d'audit** : génération, téléchargement, partage, révocation, export, upload, rejet
+  antivirus, changement d'organisation active ; chaîne vérifiable (D-027).
+- **Limitation de débit** : la connexion est limitée à 5 tentatives par email et 10 par IP sur
+  15 minutes ; nos propres scripts de capture s'y heurtent, c'est voulu.

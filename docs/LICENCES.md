@@ -3,6 +3,7 @@
 | Ressource                      | Source                                                                                                  | Licence                   |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------- |
 | Mona Sans (variable)           | Paquet `@fontsource-variable/mona-sans` (GitHub), copie dans `src/design-system/fonts/` avec sa licence | SIL Open Font License 1.1 |
+| Mona Sans (statique, PDF)      | Paquet npm `@fontsource/mona-sans`, fichiers WOFF lus au rendu des PDF                                  | SIL Open Font License 1.1 |
 | Geist Mono (variable)          | Paquet npm `geist` (Vercel), copie dans `src/design-system/fonts/` avec sa licence                      | SIL Open Font License 1.1 |
 | Icônes                         | `lucide-react`                                                                                          | ISC                       |
 | Sons d'interface               | Synthétisés en Web Audio dans `src/design-system/motion/sounds.ts`                                      | Code du projet            |

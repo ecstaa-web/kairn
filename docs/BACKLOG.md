@@ -34,12 +34,18 @@ Statuts : ☐ à faire · ◐ en cours · ☑ fait (vérifié par exécution).
 
 ## Phase 4 — Cœur métier
 
-- ☐ **M1 Onboarding** : création d'organisation avec SIREN valide, consentements horodatés et versionnés, invitations à usage unique expirant en 7 jours.
-- ☐ **M2 Audit** : référentiels YAML (e-facture ≥ 15, cyber ≥ 25, RGPD ≥ 15, NIS2 indicatif) ; mode scènes + liste ; sauvegarde automatique ; historique des réponses.
-- ☐ **M3 Preuves** : upload limité (PDF, PNG, JPEG, WebP, DOCX, XLSX, TXT, CSV ; 15 Mo), octets magiques vérifiés, scan, date de validité.
-- ☐ **M4 Scoring** : fonction pure testée (cas limites) ; score par domaine et global ; historique.
-- ☐ **M5 Plan d'action** : généré depuis les réponses, priorisé ; vues tableau, kanban, calendrier ; terminer une action met à jour le score en direct.
-- ☐ **M6 Rapports** : PDF synthèse (2–3 pages) et détaillé ; CSV ; rapport web à lien signé, expirable, révocable ; mention « aide à la décision ».
+- ☑ **M1 Onboarding** : création d'organisation avec SIREN valide, consentements horodatés et versionnés, invitations à usage unique expirant en 7 jours.
+  Parcours en 4 étapes (entreprise, outils, équipe, départ) ; parcours complet inscription → audit couvert par Playwright.
+- ☑ **M2 Audit** : référentiels YAML (e-facture ≥ 15, cyber ≥ 25, RGPD ≥ 15, NIS2 indicatif) ; mode scènes + liste ; sauvegarde automatique ; historique des réponses.
+  Les quatre fichiers forment le « Socle Kairn », publié en version figée avec checksum (D-022) ; audit validé = lecture seule.
+- ☑ **M3 Preuves** : upload limité (PDF, PNG, JPEG, WebP, DOCX, XLSX, TXT, CSV ; 15 Mo), octets magiques vérifiés, scan, date de validité.
+  Scan en ligne avant stockage (signatures + ClamAV optionnel, D-026) ; fichier infecté supprimé et journalisé ; intégrité SHA-256 vérifiée au téléchargement.
+- ☑ **M4 Scoring** : fonction pure testée (cas limites) ; score par domaine et global ; historique.
+  Instantané enregistré à chaque variation ; niveaux de maturité alignés sur les seuils de santé (D-024).
+- ☑ **M5 Plan d'action** : généré depuis les réponses, priorisé ; vues tableau, kanban, calendrier ; terminer une action met à jour le score en direct.
+  Kanban au clavier avec annonces en français ; micro-célébration désactivée en mouvement réduit (le gain reste écrit).
+- ☑ **M6 Rapports** : PDF synthèse (2–3 pages) et détaillé ; CSV ; rapport web à lien signé, expirable, révocable ; mention « aide à la décision ».
+  Rapports figés à la génération ; synthèse 2 pages, détaillé 8 pages sur la démo ; CSV neutralisé contre l'injection de formules.
 
 ## Phase 5 — Revenus
 

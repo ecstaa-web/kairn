@@ -173,7 +173,7 @@ function Domains({ data }: { data: ReportData }) {
               <h2 className="font-[600]">{dm.label}</h2>
               {dm.indicative ? <Badge>Indicatif</Badge> : null}
             </div>
-            <p className="mt-3 text-[2.25rem] leading-none font-[700] tabular-nums">
+            <p className="mt-3 text-[2.25rem] leading-none font-[700]">
               {dm.score ?? "—"}
               {dm.score !== null ? (
                 <span className="text-fg-subtle text-[1rem] font-[560]"> /100</span>
@@ -250,7 +250,7 @@ function Questions({ data }: { data: ReportData }) {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <p className="text-[1.75rem] leading-none font-[700] tabular-nums">{value}</p>
+      <p className="text-[1.75rem] leading-none font-[700]">{value}</p>
       <p className="text-fg-subtle mt-1.5 text-[0.8125rem]">{label}</p>
     </div>
   );

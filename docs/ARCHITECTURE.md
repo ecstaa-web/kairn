@@ -8,10 +8,10 @@
 Kairn est un **monolithe modulaire Next.js (App Router)** écrit en TypeScript strict, adossé à
 PostgreSQL. Un même code produit deux processus :
 
-| Processus | Commande        | Rôle                                                             |
-| --------- | --------------- | ---------------------------------------------------------------- |
-| `web`     | `npm start`     | Site public, application, API, pages publiques (Trust Center…)   |
-| `worker`  | `npm run worker`| Tâches asynchrones pg-boss : emails, rappels, résumé hebdo, scans |
+| Processus | Commande         | Rôle                                                              |
+| --------- | ---------------- | ----------------------------------------------------------------- |
+| `web`     | `npm start`      | Site public, application, API, pages publiques (Trust Center…)    |
+| `worker`  | `npm run worker` | Tâches asynchrones pg-boss : emails, rappels, résumé hebdo, scans |
 
 ```mermaid
 flowchart LR
@@ -65,18 +65,18 @@ tests/                unit · api · e2e · visual
 
 ## 3. Modules
 
-| #  | Module          | Dossier                     | Points clés                                                      |
-| -- | --------------- | --------------------------- | ---------------------------------------------------------------- |
-| 1  | Onboarding      | `features/onboarding`       | SIREN (format + Luhn), invitations à usage unique, consentements |
-| 2  | Audit           | `features/audit`            | Moteur piloté par YAML, autosave, historique, preuves            |
-| 3  | Scoring & plan  | `features/scoring`, `actions` | Fonction pure, priorisation criticité × gain / effort          |
-| 4  | Rapports        | `features/reports`          | PDF @react-pdf, CSV, rapport web signé                           |
-| 5  | Tableaux de bord| `features/dashboards`       | Client, consultant, super admin (MRR, churn, entonnoir)          |
-| 6  | Abonnements     | `features/billing`          | Stripe Checkout, portail, webhooks idempotents, suspension douce |
-| 7  | Prescripteurs   | `features/referral`         | Liens, attribution, commissions, consentement de partage         |
-| 8  | CRM léger       | `features/crm`              | Pipeline, import CSV, séquences, désinscription                  |
-| 9  | Administration  | `features/admin`            | Référentiels, modèles d'emails, offres, journal d'audit          |
-| 10 | Trust Center    | `features/trust`            | Page publique, publication fine des preuves                      |
+| #   | Module           | Dossier                       | Points clés                                                      |
+| --- | ---------------- | ----------------------------- | ---------------------------------------------------------------- |
+| 1   | Onboarding       | `features/onboarding`         | SIREN (format + Luhn), invitations à usage unique, consentements |
+| 2   | Audit            | `features/audit`              | Moteur piloté par YAML, autosave, historique, preuves            |
+| 3   | Scoring & plan   | `features/scoring`, `actions` | Fonction pure, priorisation criticité × gain / effort            |
+| 4   | Rapports         | `features/reports`            | Contenu figé, PDF @react-pdf, CSV, rapport web à lien signé      |
+| 5   | Tableaux de bord | `features/dashboards`         | Client, consultant, super admin (MRR, churn, entonnoir)          |
+| 6   | Abonnements      | `features/billing`            | Stripe Checkout, portail, webhooks idempotents, suspension douce |
+| 7   | Prescripteurs    | `features/referral`           | Liens, attribution, commissions, consentement de partage         |
+| 8   | CRM léger        | `features/crm`                | Pipeline, import CSV, séquences, désinscription                  |
+| 9   | Administration   | `features/admin`              | Référentiels, modèles d'emails, offres, journal d'audit          |
+| 10  | Trust Center     | `features/trust`              | Page publique, publication fine des preuves                      |
 
 Chaque service métier reçoit un **contexte d'exécution** `Ctx = { user, membership, organizationId }`
 obtenu côté serveur depuis la session ; il n'accepte jamais un `organizationId` venant du client
@@ -122,6 +122,7 @@ erDiagram
 ```
 
 Règles :
+
 - Toute table métier porte `organizationId` (non nul) + index. Les tables « plateforme »
   (`Plan`, `Referential`, `Lead`, `AuditLog` global) sont réservées au super admin.
 - `AuditLog` est **append-only** (trigger SQL qui refuse `UPDATE`/`DELETE`) et chaîné
@@ -179,13 +180,29 @@ sequenceDiagram
 ## 7. Données réglementaires
 
 Aucune échéance légale n'est codée en dur. Tout vit dans `content/` :
+
 - `referentials/*.yaml` : questions, poids, criticité, références, actions recommandées ;
 - `scoring.yaml` : multiplicateurs de criticité, poids des domaines, plafonds ;
 - `regulatory-calendar.yaml` : échéances (avec statut `hypothèse à vérifier`) ;
 - `stats.json` : chiffres de la vitrine, chacun avec source, URL et date de relevé.
 
 Les référentiels sont importés en base sous forme de `ReferentialVersion` figée (snapshot JSON) ;
-un audit reste lié à la version sur laquelle il a été réalisé.
+un audit reste lié à la version sur laquelle il a été réalisé. Les quatre domaines sont publiés
+ensemble comme « Socle Kairn » (D-022).
+
+### Rapports
+
+```mermaid
+flowchart LR
+  A[Audit + plan + preuves] -->|buildReportData| D[(Report.data figé)]
+  D --> P[PDF /api/reports/:id]
+  D --> W[Page /r/:jeton]
+  W --> P2[PDF /r/:jeton/pdf]
+  A -->|à la volée| C[CSV /api/exports/plan, /reponses]
+```
+
+Un rapport est calculé une seule fois et stocké : le PDF, la page web et le PDF partagé lisent le
+même contenu. Les exports CSV, eux, reflètent l'état du jour.
 
 ## 8. Observabilité
 
