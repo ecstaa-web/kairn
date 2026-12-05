@@ -1,0 +1,7 @@
+node_modules
+.next
+coverage
+src/generated
+prisma/migrations
+storybook-static
+docs/captures

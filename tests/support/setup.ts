@@ -1,0 +1,7 @@
+import "dotenv/config";
+
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
+process.env.ENCRYPTION_KEY ??= "0".repeat(64);
+process.env.SIGNING_SECRET ??= "test-signing-secret-at-least-32-chars-long";
+process.env.LOG_LEVEL = "silent";
+process.env.EMAIL_TRANSPORT = "log";

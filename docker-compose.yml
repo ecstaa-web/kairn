@@ -1,0 +1,61 @@
+# Lancement complet en une commande : docker compose up --build
+# Application : http://localhost:3000 · Emails (Mailpit) : http://localhost:8025
+x-app-env: &app-env
+  NODE_ENV: production
+  APP_URL: http://localhost:3000
+  DATABASE_URL: postgresql://kairn:kairn@db:5432/kairn
+  # Clés de DÉMONSTRATION uniquement — à remplacer en production.
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:-6b6169726e2d64656d6f2d6b65792d6e6f742d666f722d70726f64756374696f}
+  SIGNING_SECRET: ${SIGNING_SECRET:-kairn-demo-signing-secret-not-for-production}
+  EMAIL_TRANSPORT: smtp
+  SMTP_URL: smtp://mailpit:1025
+  STORAGE_DRIVER: local
+  STORAGE_LOCAL_DIR: /app/storage
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  DEMO_MODE: "true"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kairn
+      POSTGRES_PASSWORD: kairn
+      POSTGRES_DB: kairn
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kairn"]
+      interval: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025"]
+
+  migrate:
+    build: .
+    environment: *app-env
+    command:
+      ["sh", "-c", "npx prisma migrate deploy && npx tsx --conditions=react-server prisma/seed.ts"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    build: .
+    environment: *app-env
+    ports: ["3000:3000"]
+    volumes: [storage:/app/storage]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    build: .
+    environment: *app-env
+    command: ["npx", "tsx", "--conditions=react-server", "scripts/worker.ts"]
+    volumes: [storage:/app/storage]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  db-data:
+  storage:

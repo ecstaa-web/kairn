@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+storage
+coverage
+playwright-report
+test-results
+storybook-static
+docs/captures
+.lighthouseci

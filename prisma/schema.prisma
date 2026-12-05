@@ -1,0 +1,650 @@
+// Kairn — schéma de données. Toute table métier porte organizationId (isolation multi-tenant).
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  CONSULTANT
+  CLIENT_OWNER
+  CLIENT_CONTRIBUTOR
+  PRESCRIBER
+}
+
+enum OrgStatus {
+  ONBOARDING
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  name             String
+  passwordHash     String
+  /// Rôle plateforme (SUPER_ADMIN, CONSULTANT, PRESCRIBER) ; les rôles client vivent dans Membership.
+  platformRole     Role?
+  totpSecretEnc    String?
+  totpEnabledAt    DateTime?
+  totpLastStep     Int?
+  failedLogins     Int       @default(0)
+  lockedUntil      DateTime?
+  lockoutLevel     Int       @default(0)
+  emailVerifiedAt  DateTime?
+  preferences      Json      @default("{}")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
+
+  memberships      Membership[]
+  sessions         Session[]
+  assignments      ConsultantAssignment[]
+  prescriber       Prescriber?
+  passwordResets   PasswordReset[]
+  notifications    Notification[]
+}
+
+model Session {
+  id             String    @id @default(cuid())
+  tokenHash      String    @unique
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeOrgId    String?
+  mfaVerifiedAt  DateTime?
+  ipHash         String?
+  userAgent      String?
+  createdAt      DateTime  @default(now())
+  lastSeenAt     DateTime  @default(now())
+  expiresAt      DateTime
+  absoluteExpiry DateTime
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Organization {
+  id             String    @id @default(cuid())
+  name           String
+  siren          String?   @unique
+  sector         String
+  headcount      Int
+  tools          Json      @default("[]")
+  status         OrgStatus @default(ONBOARDING)
+  isDemo         Boolean   @default(false)
+  readOnlySince  DateTime?
+  referralId     String?   @unique
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  memberships    Membership[]
+  invitations    Invitation[]
+  consents       Consent[]
+  assignments    ConsultantAssignment[]
+  assessments    Assessment[]
+  answers        Answer[]
+  evidences      Evidence[]
+  scores         ScoreSnapshot[]
+  actions        Action[]
+  reports        Report[]
+  shareLinks     ShareLink[]
+  trustCenter    TrustCenter?
+  subscription   Subscription?
+  invoices       Invoice[]
+  notifications  Notification[]
+  milestones     Milestone[]
+  activities     Activity[]
+  sharingConsents SharingConsent[]
+  referral       Referral?      @relation(fields: [referralId], references: [id])
+}
+
+model Membership {
+  id             String       @id @default(cuid())
+  userId         String
+  organizationId String
+  role           Role
+  createdAt      DateTime     @default(now())
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+}
+
+model ConsultantAssignment {
+  id             String       @id @default(cuid())
+  consultantId   String
+  organizationId String
+  createdAt      DateTime     @default(now())
+  consultant     User         @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([consultantId, organizationId])
+  @@index([organizationId])
+}
+
+model Invitation {
+  id             String       @id @default(cuid())
+  organizationId String
+  email          String
+  role           Role
+  tokenHash      String       @unique
+  invitedById    String
+  expiresAt      DateTime
+  usedAt         DateTime?
+  revokedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model Consent {
+  id             String        @id @default(cuid())
+  organizationId String?
+  userId         String?
+  email          String?
+  purpose        String
+  version        String
+  granted        Boolean
+  source         String
+  ipHash         String?
+  createdAt      DateTime      @default(now())
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([email])
+}
+
+model Referential {
+  id        String               @id @default(cuid())
+  key       String               @unique
+  title     String
+  createdAt DateTime             @default(now())
+  versions  ReferentialVersion[]
+}
+
+model ReferentialVersion {
+  id            String       @id @default(cuid())
+  referentialId String
+  version       String
+  /// Snapshot complet (questions, poids, criticités) au moment de la publication.
+  content       Json
+  checksum      String
+  publishedAt   DateTime?
+  createdAt     DateTime     @default(now())
+  referential   Referential  @relation(fields: [referentialId], references: [id], onDelete: Cascade)
+  assessments   Assessment[]
+
+  @@unique([referentialId, version])
+}
+
+enum AssessmentStatus {
+  DRAFT
+  SUBMITTED
+  VALIDATED
+}
+
+model Assessment {
+  id                   String             @id @default(cuid())
+  organizationId       String
+  referentialVersionId String
+  status               AssessmentStatus   @default(DRAFT)
+  startedAt            DateTime           @default(now())
+  submittedAt          DateTime?
+  validatedAt          DateTime?
+  validatedById        String?
+  organization         Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  referentialVersion   ReferentialVersion @relation(fields: [referentialVersionId], references: [id])
+  answers              Answer[]
+  scores               ScoreSnapshot[]
+
+  @@index([organizationId])
+}
+
+model Answer {
+  id             String           @id @default(cuid())
+  organizationId String
+  assessmentId   String
+  questionId     String
+  value          String
+  comment        String?
+  updatedById    String
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assessment     Assessment       @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  revisions      AnswerRevision[]
+  evidences      AnswerEvidence[]
+
+  @@unique([assessmentId, questionId])
+  @@index([organizationId])
+}
+
+model AnswerRevision {
+  id             String   @id @default(cuid())
+  organizationId String
+  answerId       String
+  value          String
+  comment        String?
+  authorId       String
+  createdAt      DateTime @default(now())
+  answer         Answer   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+enum ScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+  ERROR
+}
+
+model Evidence {
+  id             String           @id @default(cuid())
+  organizationId String
+  title          String
+  fileName       String
+  storageKey     String           @unique
+  mimeType       String
+  sizeBytes      Int
+  sha256         String
+  scanStatus     ScanStatus       @default(PENDING)
+  validUntil     DateTime?
+  uploadedById   String
+  createdAt      DateTime         @default(now())
+  deletedAt      DateTime?
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  answers        AnswerEvidence[]
+  actions        ActionEvidence[]
+  trustItems     TrustItem[]
+
+  @@index([organizationId])
+}
+
+model AnswerEvidence {
+  answerId   String
+  evidenceId String
+  answer     Answer   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  evidence   Evidence @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+
+  @@id([answerId, evidenceId])
+}
+
+model ScoreSnapshot {
+  id             String       @id @default(cuid())
+  organizationId String
+  assessmentId   String
+  global         Int?
+  domains        Json
+  reason         String
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assessment     Assessment   @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+enum ActionStatus {
+  TODO
+  IN_PROGRESS
+  BLOCKED
+  DONE
+}
+
+model Action {
+  id             String           @id @default(cuid())
+  organizationId String
+  questionId     String?
+  domain         String
+  title          String
+  description    String
+  criticality    Int
+  effort         Int
+  gain           Float
+  priority       Float
+  status         ActionStatus     @default(TODO)
+  position       Float            @default(0)
+  ownerId        String?
+  dueAt          DateTime?
+  completedAt    DateTime?
+  validatedAt    DateTime?
+  validatedById  String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  evidences      ActionEvidence[]
+
+  @@unique([organizationId, questionId])
+  @@index([organizationId, status])
+}
+
+model ActionEvidence {
+  actionId   String
+  evidenceId String
+  action     Action   @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  evidence   Evidence @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+
+  @@id([actionId, evidenceId])
+}
+
+enum ReportKind {
+  EXECUTIVE
+  DETAILED
+}
+
+model Report {
+  id             String       @id @default(cuid())
+  organizationId String
+  kind           ReportKind
+  scoreSnapshotId String?
+  data           Json
+  createdById    String
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+enum ShareKind {
+  REPORT
+}
+
+model ShareLink {
+  id             String       @id @default(cuid())
+  organizationId String
+  kind           ShareKind
+  targetId       String
+  tokenHash      String       @unique
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdById    String
+  viewCount      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model TrustCenter {
+  id             String       @id @default(cuid())
+  organizationId String       @unique
+  slug           String       @unique
+  published      Boolean      @default(false)
+  headline       String
+  showScore      Boolean      @default(true)
+  showDomains    Boolean      @default(true)
+  publishedAt    DateTime?
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  items          TrustItem[]
+}
+
+model TrustItem {
+  id            String      @id @default(cuid())
+  trustCenterId String
+  evidenceId    String?
+  label         String
+  description   String?
+  position      Int         @default(0)
+  trustCenter   TrustCenter @relation(fields: [trustCenterId], references: [id], onDelete: Cascade)
+  evidence      Evidence?   @relation(fields: [evidenceId], references: [id], onDelete: SetNull)
+}
+
+enum SubscriptionStatus {
+  INCOMPLETE
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  CANCELED
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  organizationId       String             @unique
+  planKey              String
+  interval             String
+  status               SubscriptionStatus @default(INCOMPLETE)
+  stripeCustomerId     String?            @unique
+  stripeSubscriptionId String?            @unique
+  currentPeriodEnd     DateTime?
+  pastDueSince         DateTime?
+  dunningStep          Int                @default(0)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  organization         Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id              String       @id @default(cuid())
+  organizationId  String
+  stripeInvoiceId String       @unique
+  number          String?
+  amountCents     Int
+  currency        String
+  status          String
+  hostedUrl       String?
+  pdfUrl          String?
+  issuedAt        DateTime
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model StripeEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+}
+
+model Prescriber {
+  id             String           @id @default(cuid())
+  userId         String           @unique
+  firmName       String
+  kind           String
+  code           String           @unique
+  commissionRate Float            @default(0.1)
+  createdAt      DateTime         @default(now())
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referrals      Referral[]
+  commissions    Commission[]
+  consents       SharingConsent[]
+}
+
+enum ReferralStatus {
+  CLICKED
+  SIGNED_UP
+  CONVERTED
+  CHURNED
+}
+
+model Referral {
+  id           String         @id @default(cuid())
+  prescriberId String
+  status       ReferralStatus @default(CLICKED)
+  leadEmail    String?
+  createdAt    DateTime       @default(now())
+  convertedAt  DateTime?
+  prescriber   Prescriber     @relation(fields: [prescriberId], references: [id], onDelete: Cascade)
+  organization Organization?
+  commissions  Commission[]
+
+  @@index([prescriberId])
+}
+
+model Commission {
+  id           String     @id @default(cuid())
+  prescriberId String
+  referralId   String
+  period       String
+  baseCents    Int
+  amountCents  Int
+  status       String     @default("PENDING")
+  createdAt    DateTime   @default(now())
+  prescriber   Prescriber @relation(fields: [prescriberId], references: [id], onDelete: Cascade)
+  referral     Referral   @relation(fields: [referralId], references: [id], onDelete: Cascade)
+
+  @@unique([referralId, period])
+  @@index([prescriberId, period])
+}
+
+model SharingConsent {
+  id             String       @id @default(cuid())
+  organizationId String
+  prescriberId   String
+  scope          String
+  grantedById    String
+  grantedAt      DateTime     @default(now())
+  revokedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  prescriber     Prescriber   @relation(fields: [prescriberId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([prescriberId])
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  MEETING
+  QUOTE
+  WON
+  LOST
+}
+
+model Lead {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  name           String?
+  company        String?
+  sector         String?
+  headcount      Int?
+  stage          LeadStage      @default(NEW)
+  source         String
+  marketingOptIn Boolean        @default(false)
+  unsubscribedAt DateTime?
+  sequenceStep   Int            @default(0)
+  nextFollowUpAt DateTime?
+  ownerId        String?
+  prescriberCode String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  activities     LeadActivity[]
+  diagnostics    PublicDiagnostic[]
+}
+
+model LeadActivity {
+  id        String   @id @default(cuid())
+  leadId    String
+  kind      String
+  note      String?
+  authorId  String?
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+}
+
+model PublicDiagnostic {
+  id        String   @id @default(cuid())
+  leadId    String?
+  answers   Json
+  score     Int
+  sector    String?
+  headcount Int?
+  createdAt DateTime @default(now())
+  lead      Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+}
+
+model EmailSuppression {
+  email     String   @id
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+model EmailTemplate {
+  key       String   @id
+  subject   String
+  body      String
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
+
+model Notification {
+  id             String       @id @default(cuid())
+  organizationId String
+  userId         String?
+  kind           String
+  title          String
+  body           String
+  href           String?
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+model Milestone {
+  id             String       @id @default(cuid())
+  organizationId String
+  key            String
+  reachedAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+}
+
+/// Fil d'activité métier visible par le client (distinct du journal d'audit de sécurité).
+model Activity {
+  id             String       @id @default(cuid())
+  organizationId String
+  actorId        String?
+  kind           String
+  summary        String
+  data           Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+/// Journal d'audit immuable : UPDATE et DELETE refusés par trigger, entrées chaînées par hash.
+model AuditLog {
+  id             BigInt   @id @default(autoincrement())
+  organizationId String?
+  actorId        String?
+  action         String
+  targetType     String?
+  targetId       String?
+  ipHash         String?
+  metadata       Json     @default("{}")
+  prevHash       String
+  hash           String   @unique
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([action])
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int
+  resetAt   DateTime
+}
