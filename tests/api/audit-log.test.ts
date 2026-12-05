@@ -11,6 +11,21 @@ describe("journal d'audit immuable", () => {
     expect(await verifyAuditChain()).toEqual({ ok: true });
   });
 
+  it("reste vérifiable quand Postgres réordonne les clés des métadonnées (jsonb)", async () => {
+    // jsonb trie les clés (longueur puis octets) : l'ordre relu diffère de l'ordre écrit.
+    await audit({
+      action: "test.key-order",
+      metadata: {
+        sha256: "abc",
+        mime: "application/pdf",
+        size: 22,
+        signature: null,
+        nested: { zz: 1, a: [2, { y: 1, b: 2 }] },
+      },
+    });
+    expect(await verifyAuditChain()).toEqual({ ok: true });
+  });
+
   it("refuse UPDATE, DELETE et TRUNCATE au niveau de la base", async () => {
     await audit({ action: "test.immutable" });
     await expect(db.$executeRaw`UPDATE "AuditLog" SET action = 'x'`).rejects.toThrow(/append-only/);

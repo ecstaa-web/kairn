@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/server/db";
 import { sha256 } from "@/server/security/crypto";
+import { canonicalJson } from "@/lib/canonical-json";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const GENESIS_HASH = "0".repeat(64);
@@ -15,8 +16,12 @@ export type AuditEntry = {
   metadata?: Record<string, unknown>;
 };
 
+/**
+ * Condensat d'une entrée. Sérialisation canonique : les métadonnées sont relues depuis une
+ * colonne jsonb, qui réordonne les clés ; un JSON.stringify brut casserait la vérification.
+ */
 export function computeAuditHash(prevHash: string, entry: AuditEntry, createdAt: Date): string {
-  const payload = JSON.stringify([
+  const payload = canonicalJson([
     entry.action,
     entry.organizationId ?? null,
     entry.actorId ?? null,
