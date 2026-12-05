@@ -71,7 +71,7 @@ export function SheetContent({
   title: string;
   description?: string;
   children: React.ReactNode;
-  side?: "right" | "bottom";
+  side?: "right" | "left" | "bottom";
   className?: string;
 }) {
   return (
@@ -80,9 +80,11 @@ export function SheetContent({
       <RDialog.Content
         className={cn(
           "bg-surface-1 shadow-3 fixed z-50 flex flex-col",
-          side === "right"
-            ? "inset-y-2 right-2 w-[min(94vw,440px)] rounded-[22px] data-[state=closed]:animate-[sheet-out-right_var(--dur-fast)_var(--ease-in)] data-[state=open]:animate-[sheet-in-right_var(--dur-normal)_var(--ease-out-expo)]"
-            : "inset-x-2 bottom-2 max-h-[85dvh] rounded-[22px] data-[state=closed]:animate-[fade-out_var(--dur-fast)_var(--ease-in)] data-[state=open]:animate-[sheet-in-bottom_var(--dur-normal)_var(--ease-out-expo)]",
+          side === "left"
+            ? "inset-y-2 left-2 w-[min(88vw,340px)] rounded-[22px] data-[state=closed]:animate-[sheet-out-left_var(--dur-fast)_var(--ease-in)] data-[state=open]:animate-[sheet-in-left_var(--dur-normal)_var(--ease-out-expo)]"
+            : side === "right"
+              ? "inset-y-2 right-2 w-[min(94vw,440px)] rounded-[22px] data-[state=closed]:animate-[sheet-out-right_var(--dur-fast)_var(--ease-in)] data-[state=open]:animate-[sheet-in-right_var(--dur-normal)_var(--ease-out-expo)]"
+              : "inset-x-2 bottom-2 max-h-[85dvh] rounded-[22px] data-[state=closed]:animate-[fade-out_var(--dur-fast)_var(--ease-in)] data-[state=open]:animate-[sheet-in-bottom_var(--dur-normal)_var(--ease-out-expo)]",
           className,
         )}
       >

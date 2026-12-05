@@ -1,0 +1,139 @@
+# Référentiel « RGPD ». Brouillon, à valider par un professionnel.
+domain: gdpr
+version: "2026.12"
+title: "RGPD"
+sources:
+  - "Règlement (UE) 2016/679 (RGPD)"
+  - "CNIL, guide de sensibilisation au RGPD pour les petites et moyennes entreprises"
+questions:
+  - id: gd-register
+    theme: "Documentation"
+    text: "Tenez-vous un registre des activités de traitement à jour ?"
+    help: "Article 30 du RGPD : c'est le premier document demandé lors d'un contrôle."
+    criticality: 3
+    weight: 2
+    effort: 2
+    action: "Rédiger le registre des traitements et fixer une date de revue annuelle."
+    evidence: "Registre des traitements"
+  - id: gd-referent
+    theme: "Gouvernance"
+    text: "Une personne est-elle désignée pour piloter la conformité RGPD (DPO ou référent) ?"
+    help: "Le DPO n'est obligatoire que dans certains cas, mais un référent nommé est indispensable."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Désigner un référent RGPD (ou un DPO si vous y êtes tenu)."
+  - id: gd-legal-basis
+    theme: "Licéité"
+    text: "Chaque traitement repose-t-il sur une base légale identifiée (contrat, obligation légale, consentement, intérêt légitime) ?"
+    help: "Sans base légale, un traitement est illicite, même s'il est utile."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Documenter la base légale de chaque traitement dans le registre."
+  - id: gd-retention
+    theme: "Minimisation"
+    text: "Des durées de conservation sont-elles fixées et appliquées (suppression ou archivage) ?"
+    help: "Garder « au cas où » est contraire au RGPD et augmente l'impact d'une fuite."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Fixer des durées de conservation et programmer les purges."
+  - id: gd-information
+    theme: "Transparence"
+    text: "Les personnes (clients, salariés, candidats) sont-elles informées de l'usage de leurs données ?"
+    help: "Mentions d'information sur les formulaires, politique de confidentialité, note aux salariés."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Mettre à jour les mentions d'information et la politique de confidentialité."
+  - id: gd-rights
+    theme: "Droits des personnes"
+    text: "Une procédure permet-elle de répondre aux demandes d'accès, de rectification ou d'effacement en moins d'un mois ?"
+    help: "Le délai légal est d'un mois ; sans procédure, la demande se perd."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Écrire la procédure de réponse aux demandes et désigner qui la traite."
+    evidence: "Procédure de gestion des demandes"
+  - id: gd-processors
+    theme: "Sous-traitants"
+    text: "Vos contrats avec les sous-traitants (paie, hébergement, logiciels) comportent-ils les clauses de l'article 28 ?"
+    help: "Vous restez responsable des données confiées à vos prestataires."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Ajouter une clause de sous-traitance RGPD aux contrats concernés."
+  - id: gd-transfers
+    theme: "Sous-traitants"
+    text: "Savez-vous si des données sont transférées hors de l'Union européenne, et sur quel fondement ?"
+    help: "Certains outils hébergent ou consultent les données hors UE ; un encadrement est obligatoire."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Recenser les transferts hors UE et vérifier leur encadrement."
+  - id: gd-breach-procedure
+    theme: "Violations"
+    text: "Savez-vous notifier une violation de données à la CNIL dans les 72 heures ?"
+    help: "Une fuite non notifiée aggrave la sanction ; la procédure doit être prête avant l'incident."
+    criticality: 3
+    weight: 2
+    effort: 1
+    action: "Rédiger la procédure de gestion des violations et le registre associé."
+    evidence: "Procédure et registre des violations"
+  - id: gd-breach-register
+    theme: "Violations"
+    text: "Tenez-vous un registre des violations de données, même mineures ?"
+    help: "Toutes les violations doivent être documentées, y compris celles qui ne sont pas notifiées."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Ouvrir un registre des violations de données."
+  - id: gd-access-control
+    theme: "Sécurité"
+    text: "L'accès aux données personnelles est-il limité aux personnes qui en ont besoin ?"
+    help: "Un dossier RH partagé avec toute l'entreprise est une violation qui attend son heure."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Revoir les droits d'accès aux dossiers contenant des données personnelles."
+  - id: gd-cookies
+    theme: "Site web"
+    text: "Votre site recueille-t-il un consentement valable avant de déposer des traceurs non essentiels ?"
+    help: "Refuser doit être aussi simple qu'accepter ; la CNIL contrôle régulièrement ce point."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Mettre en conformité le bandeau de consentement aux traceurs."
+  - id: gd-prospecting
+    theme: "Prospection"
+    text: "Vos emails commerciaux respectent-ils les règles de prospection (consentement ou intérêt légitime, désinscription simple) ?"
+    help: "En B2B, l'objet doit être lié à la fonction de la personne et la désinscription toujours possible."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Vérifier les bases de prospection et le lien de désinscription."
+  - id: gd-employees
+    theme: "Salariés"
+    text: "Les dispositifs de contrôle des salariés (vidéo, géolocalisation, badges) sont-ils encadrés et portés à leur connaissance ?"
+    help: "Ces dispositifs exigent information préalable, finalité légitime et, le cas échéant, consultation du CSE."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Documenter et informer sur chaque dispositif de contrôle des salariés."
+  - id: gd-dpia
+    theme: "Analyse de risques"
+    text: "Avez-vous évalué si certains traitements nécessitent une analyse d'impact (AIPD) ?"
+    help: "Données sensibles à grande échelle, surveillance systématique : l'AIPD peut être obligatoire."
+    criticality: 1
+    weight: 1
+    effort: 2
+    action: "Identifier les traitements à risque et réaliser les AIPD nécessaires."
+  - id: gd-awareness
+    theme: "Sensibilisation"
+    text: "Les personnes qui manipulent des données personnelles ont-elles été sensibilisées au RGPD ?"
+    help: "La plupart des violations viennent d'une erreur humaine : un envoi au mauvais destinataire, une pièce jointe de trop."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Organiser une sensibilisation RGPD pour les équipes concernées."

@@ -19,6 +19,8 @@ import {
   signup,
   verifySessionTotp,
 } from "@/features/auth/service";
+import { acceptInvitation } from "@/features/team/service";
+import { db } from "@/server/db";
 
 export type FormState =
   | {
@@ -153,4 +155,44 @@ export async function logoutAction(): Promise<void> {
   if (session) await audit({ action: "auth.logout", actorId: session.userId });
   await destroyCurrentSession();
   redirect("/connexion");
+}
+
+export async function acceptInvitationAction(_: FormState, form: FormData): Promise<FormState> {
+  const token = String(form.get("token") ?? "");
+  const ipHash = await clientIpHash();
+  const session = await getSession();
+  const res = await acceptInvitation(
+    token,
+    session
+      ? { currentUser: { id: session.user.id, email: session.user.email } }
+      : {
+          newAccount: {
+            name: String(form.get("name") ?? ""),
+            password: String(form.get("password") ?? ""),
+          },
+        },
+    ipHash,
+  );
+  if (!res.ok)
+    return {
+      error: res.error,
+      fields: res.fields,
+      values: { name: String(form.get("name") ?? "") },
+    };
+  if (session) {
+    await db.session.update({
+      where: { id: session.id },
+      data: { activeOrgId: res.organizationId },
+    });
+  } else {
+    const { token: sessionToken, expiresAt } = await createSessionRecord({
+      userId: res.userId,
+      mfaVerified: false,
+      ipHash,
+      userAgent: await userAgent(),
+      activeOrgId: res.organizationId,
+    });
+    await setSessionCookie(sessionToken, expiresAt);
+  }
+  redirect("/app");
 }

@@ -7,6 +7,7 @@ import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { Button } from "@/design-system/components/button";
 import { Checkbox, Field, Input, Select } from "@/design-system/components/form";
 import {
+  acceptInvitationAction,
   enrollTotpAction,
   forgotAction,
   loginAction,
@@ -366,6 +367,56 @@ export function ResetForm({ token }: { token: string }) {
         {(p) => <PasswordInput {...p} name="password" autoComplete="new-password" />}
       </Field>
       <Submit>Enregistrer</Submit>
+    </form>
+  );
+}
+
+export function InvitationForm({
+  token,
+  email,
+  loggedInAs,
+}: {
+  token: string;
+  email: string;
+  loggedInAs: string | null;
+}) {
+  const [state, action] = useActionState(acceptInvitationAction, undefined);
+  const f = state?.fields ?? {};
+  return (
+    <form action={action} className="grid gap-5" noValidate>
+      <input type="hidden" name="token" value={token} />
+      <FormError state={state} />
+      {loggedInAs ? (
+        <p className="text-fg-muted text-[0.9375rem]">
+          Connecté en tant que <strong className="text-fg">{loggedInAs}</strong>.
+        </p>
+      ) : (
+        <>
+          <Field label="Email">
+            {(p) => <Input {...p} value={email} readOnly className="h-12 opacity-80" />}
+          </Field>
+          <Field label="Votre nom" error={f.name}>
+            {(p) => (
+              <Input
+                {...p}
+                name="name"
+                autoComplete="name"
+                required
+                defaultValue={state?.values?.name}
+                className="h-12"
+              />
+            )}
+          </Field>
+          <Field
+            label="Choisissez un mot de passe"
+            error={f.password}
+            hint="12 caractères au moins, avec majuscules, minuscules et chiffres."
+          >
+            {(p) => <PasswordInput {...p} name="password" autoComplete="new-password" />}
+          </Field>
+        </>
+      )}
+      <Submit>Rejoindre l&apos;équipe</Submit>
     </form>
   );
 }

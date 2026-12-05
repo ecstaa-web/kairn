@@ -1,0 +1,91 @@
+# Référentiel « Veille NIS2 », INDICATIF : la transposition française (loi « Résilience »)
+# n'est pas encore en vigueur au 2026-12-05 (voir D-018). Brouillon, à valider par un professionnel.
+domain: nis2
+version: "2026.12"
+title: "Veille NIS2"
+indicative: true
+sources:
+  - "Directive (UE) 2022/2555 (NIS2)"
+  - "Projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité"
+questions:
+  - id: n2-scope
+    theme: "Applicabilité"
+    text: "Avez-vous vérifié si votre activité figure parmi les secteurs visés par NIS2 ?"
+    help: "NIS2 vise de nombreux secteurs (énergie, transport, santé, industrie manufacturière, services numériques…) à partir d'une taille moyenne."
+    criticality: 2
+    weight: 2
+    effort: 1
+    action: "Vérifier l'éligibilité de l'entreprise à NIS2 avec un professionnel."
+  - id: n2-supply-chain
+    theme: "Applicabilité"
+    text: "Vos clients soumis à NIS2 vous ont-ils adressé des exigences de sécurité contractuelles ?"
+    help: "Même hors champ, une PME sous-traitante d'entités régulées reçoit leurs exigences par contrat."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Recenser les exigences de sécurité reçues de vos clients et y répondre."
+  - id: n2-governance
+    theme: "Gouvernance"
+    text: "La direction approuve-t-elle et suit-elle les mesures de cybersécurité ?"
+    help: "NIS2 rend les dirigeants responsables de la supervision des mesures de gestion des risques."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Inscrire un point cybersécurité trimestriel à l'ordre du jour de la direction."
+  - id: n2-management-training
+    theme: "Gouvernance"
+    text: "Les dirigeants ont-ils suivi une formation à la gestion des risques cyber ?"
+    help: "La formation des organes de direction est une exigence explicite de la directive."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Planifier une formation cyber pour l'équipe de direction."
+  - id: n2-risk-analysis
+    theme: "Gestion des risques"
+    text: "Une analyse des risques cyber, même simple, a-t-elle été menée et documentée ?"
+    help: "C'est le point de départ de toutes les mesures attendues."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Réaliser une analyse de risques cyber et la faire valider par la direction."
+    evidence: "Analyse de risques datée"
+  - id: n2-incident-reporting
+    theme: "Incidents"
+    text: "Savez-vous signaler un incident significatif dans les délais (alerte précoce sous 24 heures) ?"
+    help: "La directive prévoit une alerte précoce sous 24 heures et une notification sous 72 heures."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Ajouter le circuit de signalement à la fiche réflexe incident."
+  - id: n2-continuity
+    theme: "Continuité"
+    text: "Un plan de continuité ou de reprise d'activité existe-t-il et a-t-il été testé ?"
+    help: "Savoir redémarrer sans le système d'information est au cœur de la résilience."
+    criticality: 2
+    weight: 1
+    effort: 3
+    action: "Rédiger et tester un plan de reprise d'activité."
+  - id: n2-suppliers
+    theme: "Chaîne d'approvisionnement"
+    text: "La sécurité de vos fournisseurs critiques est-elle évaluée ?"
+    help: "NIS2 impose de maîtriser les risques liés à la chaîne d'approvisionnement."
+    criticality: 1
+    weight: 1
+    effort: 2
+    action: "Évaluer la sécurité des fournisseurs informatiques critiques."
+  - id: n2-crypto
+    theme: "Mesures techniques"
+    text: "Une politique d'usage du chiffrement est-elle définie ?"
+    help: "Chiffrement des postes, des échanges et des sauvegardes : la directive demande une politique explicite."
+    criticality: 1
+    weight: 1
+    effort: 2
+    action: "Formaliser la politique de chiffrement."
+  - id: n2-effectiveness
+    theme: "Amélioration"
+    text: "L'efficacité des mesures de sécurité est-elle évaluée régulièrement (audit, test, revue) ?"
+    help: "Les mesures doivent être évaluées, pas seulement déclarées."
+    criticality: 1
+    weight: 1
+    effort: 2
+    action: "Programmer une revue annuelle des mesures de sécurité."

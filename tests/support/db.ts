@@ -28,3 +28,17 @@ export async function makeUser(email?: string) {
     },
   });
 }
+
+/** Contexte applicatif minimal pour appeler les services comme le ferait une requête. */
+export async function makeCtx(
+  role: import("@/generated/prisma/client").Role = "CLIENT_OWNER",
+  orgName = "Org",
+) {
+  const { tenantDb } = await import("@/server/tenant");
+  const org = await makeOrg(orgName);
+  const user = await makeUser();
+  if (role !== "SUPER_ADMIN" && role !== "CONSULTANT") {
+    await db.membership.create({ data: { userId: user.id, organizationId: org.id, role } });
+  }
+  return { org, user: user as typeof user & { platformRole: null }, role, tdb: tenantDb(org.id) };
+}

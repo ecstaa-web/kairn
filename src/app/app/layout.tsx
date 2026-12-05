@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { AppShell } from "@/features/app-shell/app-shell";
+import { NAV } from "@/features/app-shell/nav";
+import { accessibleOrganizations, getCtx, requireUser } from "@/server/auth/context";
+import { can, ROLE_LABELS } from "@/server/rbac";
+import { logoutAction } from "@/app/(auth)/actions";
+import { switchOrgAction } from "./shell-actions";
+
+export const metadata: Metadata = {
+  title: { default: "Cockpit", template: "%s · Kairn" },
+  robots: { index: false },
+};
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const session = await requireUser();
+  const [ctx, orgs, store] = await Promise.all([
+    getCtx(),
+    accessibleOrganizations(session.user),
+    cookies(),
+  ]);
+  const nav = ctx ? NAV.filter((n) => can(ctx.role, n.permission)) : [];
+  return (
+    <AppShell
+      user={{ name: session.user.name, email: session.user.email }}
+      org={ctx ? { id: ctx.org.id, name: ctx.org.name } : null}
+      roleLabel={ctx ? ROLE_LABELS[ctx.role] : null}
+      orgs={orgs.map((o) => ({ id: o.id, name: o.name }))}
+      nav={nav}
+      theme={store.get("kairn_theme")?.value === "light" ? "light" : "dark"}
+      switchOrg={switchOrgAction}
+      logout={logoutAction}
+    >
+      {children}
+    </AppShell>
+  );
+}

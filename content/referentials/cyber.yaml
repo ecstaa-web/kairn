@@ -1,0 +1,224 @@
+# Référentiel « Socle cyber » inspiré du guide d'hygiène informatique de l'ANSSI et des
+# recommandations de Cybermalveillance.gouv.fr. Brouillon, à valider par un professionnel.
+domain: cyber
+version: "2026.12"
+title: "Socle cyber"
+sources:
+  - "ANSSI, Guide d'hygiène informatique"
+  - "Cybermalveillance.gouv.fr, bonnes pratiques pour les entreprises"
+questions:
+  - id: cy-mfa-mail
+    theme: "Identités et accès"
+    text: "La double authentification est-elle activée sur toutes les messageries ?"
+    help: "C'est la mesure qui bloque la plupart des intrusions par vol de mot de passe."
+    criticality: 3
+    weight: 2
+    effort: 1
+    action: "Activer la double authentification sur toutes les messageries."
+    evidence: "Capture de la console d'administration"
+  - id: cy-mfa-admin
+    theme: "Identités et accès"
+    text: "Les comptes d'administration (messagerie, sauvegarde, pare-feu, banque) sont-ils protégés par double authentification ?"
+    help: "Un compte d'administration compromis donne les clés de tout le système."
+    criticality: 3
+    weight: 2
+    effort: 1
+    action: "Activer la double authentification sur chaque compte d'administration."
+  - id: cy-mfa-remote
+    theme: "Identités et accès"
+    text: "Les accès à distance (VPN, bureau à distance, logiciels en ligne) exigent-ils une double authentification ?"
+    help: "Les accès distants exposés sans second facteur sont une cible privilégiée des rançongiciels."
+    criticality: 3
+    weight: 2
+    effort: 2
+    action: "Imposer la double authentification sur les accès distants ; fermer ceux qui ne servent plus."
+  - id: cy-admin-separate
+    theme: "Identités et accès"
+    text: "Les droits d'administrateur sont-ils réservés à des comptes dédiés, distincts des comptes du quotidien ?"
+    help: "Naviguer ou lire ses emails avec un compte administrateur multiplie l'impact d'un clic malheureux."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Retirer les droits d'administrateur des comptes du quotidien et créer des comptes dédiés."
+  - id: cy-leavers
+    theme: "Identités et accès"
+    text: "Les comptes des personnes qui quittent l'entreprise sont-ils désactivés le jour du départ ?"
+    help: "Un ancien compte actif est un accès que personne ne surveille."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Mettre en place une procédure de départ avec désactivation des comptes."
+    evidence: "Procédure d'arrivée et de départ"
+  - id: cy-password-manager
+    theme: "Identités et accès"
+    text: "Les équipes disposent-elles d'un gestionnaire de mots de passe ?"
+    help: "Il évite la réutilisation des mots de passe, première cause de compromission en chaîne."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Déployer un gestionnaire de mots de passe d'entreprise."
+  - id: cy-inventory
+    theme: "Inventaire"
+    text: "Disposez-vous d'un inventaire à jour des postes, serveurs, comptes et logiciels en ligne ?"
+    help: "On ne protège pas ce qu'on ne connaît pas."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Constituer l'inventaire des équipements, comptes et services en ligne."
+    evidence: "Inventaire daté"
+  - id: cy-backup-offline
+    theme: "Sauvegardes"
+    text: "Une copie des sauvegardes est-elle déconnectée du réseau (hors ligne ou immuable) ?"
+    help: "Les rançongiciels chiffrent aussi les sauvegardes accessibles depuis le réseau."
+    criticality: 3
+    weight: 2
+    effort: 2
+    action: "Mettre en place une copie de sauvegarde hors ligne ou immuable."
+    evidence: "Politique de sauvegarde"
+  - id: cy-backup-tested
+    theme: "Sauvegardes"
+    text: "Une restauration complète a-t-elle été testée au cours des six derniers mois ?"
+    help: "Une sauvegarde jamais restaurée est une hypothèse, pas une garantie."
+    criticality: 3
+    weight: 2
+    effort: 2
+    action: "Tester une restauration complète et consigner le résultat."
+    evidence: "Compte rendu de test de restauration"
+  - id: cy-backup-saas
+    theme: "Sauvegardes"
+    text: "Les données des services en ligne (messagerie, documents partagés) sont-elles sauvegardées ?"
+    help: "Les éditeurs garantissent la disponibilité du service, rarement la récupération de vos données supprimées."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Activer une sauvegarde des données des services en ligne."
+  - id: cy-updates-auto
+    theme: "Mises à jour"
+    text: "Les postes de travail reçoivent-ils les mises à jour de sécurité automatiquement ?"
+    help: "Une faille connue et non corrigée est la porte d'entrée la plus fréquente."
+    criticality: 3
+    weight: 2
+    effort: 1
+    action: "Activer les mises à jour automatiques et suivre les postes en retard."
+  - id: cy-updates-servers
+    theme: "Mises à jour"
+    text: "Les serveurs, équipements réseau et logiciels exposés sur Internet sont-ils mis à jour sous un mois ?"
+    help: "Pare-feu, VPN et serveurs exposés sont les premiers scannés par les attaquants."
+    criticality: 3
+    weight: 2
+    effort: 2
+    action: "Planifier les mises à jour mensuelles des équipements exposés."
+  - id: cy-eol
+    theme: "Mises à jour"
+    text: "Aucun système hors support (plus de mises à jour de l'éditeur) n'est-il encore utilisé ?"
+    help: "Un système hors support ne sera plus jamais corrigé."
+    criticality: 2
+    weight: 1
+    effort: 3
+    action: "Remplacer ou isoler les systèmes hors support."
+  - id: cy-antivirus
+    theme: "Postes de travail"
+    text: "Chaque poste dispose-t-il d'un antivirus ou d'un EDR actif et supervisé ?"
+    help: "Un outil installé mais jamais consulté ne protège qu'à moitié."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Vérifier la couverture antivirus/EDR et désigner qui lit les alertes."
+  - id: cy-disk-encryption
+    theme: "Postes de travail"
+    text: "Les ordinateurs portables sont-ils chiffrés ?"
+    help: "Un portable volé non chiffré, c'est une fuite de données."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Activer le chiffrement des disques des ordinateurs portables."
+  - id: cy-firewall
+    theme: "Réseau"
+    text: "Le réseau est-il protégé par un pare-feu dont les règles sont revues au moins une fois par an ?"
+    help: "Des règles ouvertes « temporairement » restent souvent ouvertes pour toujours."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Revoir les règles du pare-feu et fermer les ouvertures inutiles."
+  - id: cy-wifi-guest
+    theme: "Réseau"
+    text: "Le Wi-Fi des visiteurs est-il séparé du réseau de l'entreprise ?"
+    help: "Un visiteur ne doit jamais se retrouver sur le même réseau que vos serveurs."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Créer un réseau Wi-Fi invités isolé."
+  - id: cy-mail-filtering
+    theme: "Messagerie"
+    text: "Les emails entrants sont-ils filtrés (pièces jointes dangereuses, liens malveillants) ?"
+    help: "La messagerie reste le premier vecteur d'attaque."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Activer le filtrage avancé des emails entrants."
+  - id: cy-mail-auth
+    theme: "Messagerie"
+    text: "Votre domaine email est-il protégé contre l'usurpation (SPF, DKIM, DMARC) ?"
+    help: "Sans ces enregistrements, n'importe qui peut envoyer un email qui semble venir de vous."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Configurer SPF, DKIM et DMARC sur le domaine de messagerie."
+  - id: cy-awareness
+    theme: "Sensibilisation"
+    text: "Les équipes ont-elles été sensibilisées à l'hameçonnage au cours des douze derniers mois ?"
+    help: "L'hameçonnage reste la menace la plus signalée par les entreprises françaises."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Organiser une session de sensibilisation de 30 minutes."
+    evidence: "Feuille de présence ou attestation"
+  - id: cy-payment-fraud
+    theme: "Sensibilisation"
+    text: "Une procédure de contre-appel protège-t-elle les changements d'IBAN et les virements urgents ?"
+    help: "La fraude au président et au faux fournisseur coûte chaque année des millions aux PME."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Instaurer un contre-appel systématique avant tout changement d'IBAN ou virement inhabituel."
+  - id: cy-incident-plan
+    theme: "Incidents"
+    text: "Savez-vous qui appeler et quoi faire dans la première heure d'une cyberattaque ?"
+    help: "Les premières décisions (isoler, ne pas éteindre, prévenir) conditionnent la suite."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Rédiger une fiche réflexe incident d'une page et l'afficher."
+    evidence: "Fiche réflexe incident"
+  - id: cy-logs
+    theme: "Incidents"
+    text: "Les journaux de connexion des services critiques sont-ils conservés et consultables ?"
+    help: "Sans journaux, impossible de comprendre ce qui s'est passé après une intrusion."
+    criticality: 1
+    weight: 1
+    effort: 2
+    action: "Activer et conserver les journaux de connexion des services critiques."
+  - id: cy-insurance
+    theme: "Incidents"
+    text: "Avez-vous vérifié ce que couvre votre assurance en cas de cyberattaque ?"
+    help: "Beaucoup de contrats excluent le cyber ou imposent des mesures préalables (double authentification, sauvegardes)."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Faire le point avec l'assureur sur la couverture cyber et ses conditions."
+  - id: cy-suppliers-it
+    theme: "Prestataires"
+    text: "Les accès de vos prestataires informatiques sont-ils nominatifs, limités et revus ?"
+    help: "Un prestataire compromis devient la porte d'entrée de tous ses clients."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Lister les accès des prestataires et supprimer les comptes partagés."
+  - id: cy-owner
+    theme: "Gouvernance"
+    text: "Une personne est-elle explicitement responsable de la sécurité informatique, avec du temps dédié ?"
+    help: "Sans responsable nommé, la sécurité est l'affaire de tous, donc de personne."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Désigner un référent sécurité et lui réserver du temps."

@@ -15,3 +15,12 @@ describe("frenchSpacing", () => {
     expect(deepFrenchSpacing({ a: ["Où ?"], n: 3 })).toEqual({ a: ["Où ?"], n: 3 });
   });
 });
+
+describe("deepFrenchSpacing et valeurs non textuelles", () => {
+  it("conserve les dates intactes", () => {
+    const d = new Date("2026-09-01T00:00:00Z");
+    const out = deepFrenchSpacing({ date: d, title: "Échéance : réception" });
+    expect(out.date).toBeInstanceOf(Date);
+    expect(out.date.getTime()).toBe(d.getTime());
+  });
+});

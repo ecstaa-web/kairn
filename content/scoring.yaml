@@ -13,7 +13,10 @@ domains:
   cyber: { label: Socle cyber, short: Cyber }
   gdpr: { label: RGPD, short: RGPD }
   nis2: { label: Veille NIS2, short: NIS2 }
+# Paliers de progression, alignés sur les états du score (À renforcer dès 50, Sous contrôle dès 75).
 levels:
-  - { key: foundations, label: Fondations, min: 0 }
-  - { key: mastered, label: Maîtrisé, min: 60 }
-  - { key: exemplary, label: Exemplaire, min: 85 }
+  - { key: discovery, label: Repérage, min: 0 }
+  - { key: foundations, label: Fondations, min: 30 }
+  - { key: structured, label: Structuré, min: 50 }
+  - { key: mastered, label: Maîtrisé, min: 75 }
+  - { key: exemplary, label: Exemplaire, min: 90 }

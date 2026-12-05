@@ -15,20 +15,36 @@ function load<T>(file: string, schema: z.ZodType<T>): T {
   const raw = readFileSync(path.join(ROOT, file), "utf8");
   const data = file.endsWith(".json") ? JSON.parse(raw) : parse(raw);
   const parsed = schema.safeParse(data);
-  if (!parsed.success) throw new Error(`Contenu invalide (${file}) : ${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+  if (!parsed.success)
+    throw new Error(
+      `Contenu invalide (${file}) : ${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`,
+    );
   const data2 = deepFrenchSpacing(parsed.data);
   cache.set(file, data2);
   return data2;
 }
 
-const criticality = z.union([z.literal(1), z.literal(2), z.literal(3)]);
-
-export const domainKeys = ["einvoicing", "cyber", "gdpr", "nis2"] as const;
-export type DomainKey = (typeof domainKeys)[number];
+import {
+  criticality,
+  domainKeys,
+  referentialFileSchema,
+  type ReferentialFile,
+} from "@/content/schemas";
+export {
+  domainKeys,
+  type DomainKey,
+  type ReferentialFile,
+  type ReferentialQuestion,
+} from "@/content/schemas";
 
 const scoringSchema = z.object({
   version: z.union([z.string(), z.number()]).transform(String),
-  answerValues: z.object({ yes: z.number(), partial: z.number(), no: z.number(), unknown: z.number() }),
+  answerValues: z.object({
+    yes: z.number(),
+    partial: z.number(),
+    no: z.number(),
+    unknown: z.number(),
+  }),
   criticalityMultiplier: z.record(z.string(), z.number()),
   criticalCap: z.number().min(0).max(100),
   domainWeights: z.record(z.string(), z.number().min(0)),
@@ -45,7 +61,11 @@ export function getScoringConfig(): ScoringConfig {
   const f = getScoringFile();
   return {
     answerValues: f.answerValues,
-    criticalityMultiplier: { 1: f.criticalityMultiplier["1"] ?? 1, 2: f.criticalityMultiplier["2"] ?? 1.5, 3: f.criticalityMultiplier["3"] ?? 2 },
+    criticalityMultiplier: {
+      1: f.criticalityMultiplier["1"] ?? 1,
+      2: f.criticalityMultiplier["2"] ?? 1.5,
+      3: f.criticalityMultiplier["3"] ?? 2,
+    },
     domainWeights: f.domainWeights,
     criticalCap: f.criticalCap ?? DEFAULT_SCORING.criticalCap,
   };
@@ -142,7 +162,13 @@ const sectorSchema = z.object({
   title: z.string(),
   lead: z.string(),
   stakes: z.array(z.object({ title: z.string(), text: z.string() })).min(1),
-  example: z.object({ company: z.string(), headcount: z.number(), before: z.number(), after: z.number(), weeks: z.number() }),
+  example: z.object({
+    company: z.string(),
+    headcount: z.number(),
+    before: z.number(),
+    after: z.number(),
+    weeks: z.number(),
+  }),
   testimonial: z.object({ quote: z.string(), author: z.string() }).optional(),
 });
 export type Sector = z.infer<typeof sectorSchema>;
@@ -156,4 +182,12 @@ export function getSectors(): Sector[] {
 
 export function getSector(slug: string): Sector | undefined {
   return getSectors().find((s) => s.slug === slug);
+}
+
+/** Référentiels par domaine (content/referentials/*.yaml), dans l'ordre canonique des domaines. */
+export function getReferentialFiles(): ReferentialFile[] {
+  const files = readdirSync(path.join(ROOT, "referentials")).filter((f) => f.endsWith(".yaml"));
+  return files
+    .map((f) => load(`referentials/${f}`, referentialFileSchema))
+    .sort((a, b) => domainKeys.indexOf(a.domain) - domainKeys.indexOf(b.domain));
 }

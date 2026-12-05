@@ -8,12 +8,7 @@ import { can, type Permission } from "@/server/rbac";
 import { tenantDb, type TenantDb } from "@/server/tenant";
 import type { Organization, Role } from "@/generated/prisma/client";
 
-export class ForbiddenError extends Error {
-  constructor(message = "Accès refusé") {
-    super(message);
-    this.name = "ForbiddenError";
-  }
-}
+export { ForbiddenError, assertCan } from "@/server/auth/guard";
 
 /** Rôle effectif d'un utilisateur sur une organisation (null = aucun accès). */
 export async function resolveOrgRole(
@@ -94,9 +89,4 @@ export async function requireCtx(permission?: Permission): Promise<Ctx> {
   if (!ctx) redirect("/app/bienvenue");
   if (permission && !can(ctx.role, permission)) notFound();
   return ctx;
-}
-
-/** Variante pour Server Actions et route handlers : lève une erreur au lieu de rediriger. */
-export function assertCan(ctx: Pick<Ctx, "role">, permission: Permission): void {
-  if (!can(ctx.role, permission)) throw new ForbiddenError();
 }

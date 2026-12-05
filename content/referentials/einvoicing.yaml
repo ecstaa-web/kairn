@@ -1,0 +1,144 @@
+# Référentiel « Facturation électronique ». Brouillon, à valider par un professionnel.
+# Les échéances ne sont jamais écrites ici : elles vivent dans content/regulatory-calendar.yaml.
+domain: einvoicing
+version: "2026.12"
+title: "Facturation électronique"
+sources:
+  - "impots.gouv.fr, réforme de la facturation électronique (relevé du 2026-12-05)"
+  - "economie.gouv.fr, calendrier de la généralisation (relevé du 2026-12-05)"
+questions:
+  - id: ei-platform-chosen
+    theme: "Réception"
+    text: "Avez-vous choisi une plateforme agréée pour recevoir vos factures électroniques ?"
+    help: "Toutes les entreprises doivent pouvoir recevoir des factures électroniques via une plateforme agréée. Votre éditeur comptable en propose peut-être une."
+    criticality: 3
+    weight: 2
+    effort: 2
+    action: "Choisir une plateforme agréée et signer le contrat de réception."
+    evidence: "Contrat ou attestation d'inscription à la plateforme"
+    calendar: einvoicing-reception
+  - id: ei-directory
+    theme: "Réception"
+    text: "Votre entreprise est-elle inscrite à l'annuaire avec la bonne adresse de réception ?"
+    help: "L'annuaire relie votre SIREN à votre plateforme ; sans inscription, vos fournisseurs ne savent pas où vous facturer."
+    criticality: 3
+    weight: 1
+    effort: 1
+    action: "Vérifier l'inscription à l'annuaire et l'adresse de facturation déclarée."
+    evidence: "Capture de la fiche annuaire"
+  - id: ei-reception-tested
+    theme: "Réception"
+    text: "Avez-vous reçu et traité une première facture électronique de bout en bout ?"
+    help: "Un test réel avec un fournisseur révèle les blocages (format, validation, intégration comptable)."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Organiser un test de réception avec un fournisseur volontaire."
+  - id: ei-validation-workflow
+    theme: "Réception"
+    text: "Le circuit de validation des factures reçues est-il défini (qui reçoit, qui approuve, qui paie) ?"
+    help: "La dématérialisation supprime le papier qui circulait de bureau en bureau : le circuit doit être écrit et paramétré."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Formaliser le circuit de validation et le paramétrer dans l'outil."
+    evidence: "Procédure de validation des factures"
+  - id: ei-status-lifecycle
+    theme: "Réception"
+    text: "Savez-vous transmettre les statuts de traitement (acceptée, refusée, payée) à vos fournisseurs ?"
+    help: "La réforme prévoit des statuts de cycle de vie échangés via les plateformes."
+    criticality: 1
+    weight: 1
+    effort: 2
+    action: "Activer la remontée des statuts dans la plateforme."
+  - id: ei-emission-software
+    theme: "Émission"
+    text: "Votre logiciel de facturation sait-il émettre aux formats structurés (Factur-X, UBL ou CII) ?"
+    help: "L'émission électronique suivra pour les PME ; un logiciel non compatible demande souvent un changement d'outil."
+    criticality: 3
+    weight: 2
+    effort: 3
+    action: "Obtenir de l'éditeur sa feuille de route de conformité ou planifier un changement d'outil."
+    evidence: "Courrier ou page de l'éditeur sur la conformité"
+    calendar: einvoicing-emission-sme
+  - id: ei-emission-plan
+    theme: "Émission"
+    text: "Un planning de passage à l'émission électronique existe-t-il, avec un responsable ?"
+    help: "Changer de format d'émission touche la facturation, la relation client et la comptabilité : il faut un pilote."
+    criticality: 2
+    weight: 1
+    effort: 1
+    action: "Nommer un responsable et fixer un planning de bascule."
+  - id: ei-customer-siren
+    theme: "Données"
+    text: "Les fiches clients contiennent-elles un SIREN vérifié ?"
+    help: "Le SIREN du client devient une mention obligatoire et sert à l'acheminement des factures."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Compléter et vérifier le SIREN de chaque client professionnel."
+  - id: ei-new-mentions
+    theme: "Données"
+    text: "Vos factures porteront-elles les nouvelles mentions (catégorie de l'opération, adresse de livraison, option TVA sur les débits) ?"
+    help: "Plusieurs mentions s'ajoutent aux factures ; votre logiciel doit savoir les porter."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Paramétrer les nouvelles mentions dans le logiciel de facturation."
+  - id: ei-supplier-data
+    theme: "Données"
+    text: "Les fiches fournisseurs (SIREN, coordonnées bancaires) sont-elles à jour et contrôlées ?"
+    help: "Une donnée fausse bloque l'intégration automatique ; un IBAN modifié sans contrôle est la porte de la fraude au virement."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Nettoyer les fiches fournisseurs et instaurer un double contrôle des changements d'IBAN."
+  - id: ei-ereporting
+    theme: "E-reporting"
+    text: "Avez-vous identifié vos opérations soumises à l'e-reporting (ventes aux particuliers, opérations internationales) ?"
+    help: "Les opérations qui ne passent pas par une facture électronique domestique doivent être transmises à l'administration."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Recenser les flux concernés par l'e-reporting et leur mode de transmission."
+  - id: ei-accounting-integration
+    theme: "Intégration"
+    text: "Les factures reçues s'intègrent-elles automatiquement en comptabilité ?"
+    help: "C'est le principal gain de la réforme : moins de saisie, moins d'erreurs."
+    criticality: 1
+    weight: 1
+    effort: 2
+    action: "Connecter la plateforme de réception au logiciel comptable."
+  - id: ei-archiving
+    theme: "Conservation"
+    text: "Les factures électroniques sont-elles archivées dans leur format d'origine, de façon fiable, pendant la durée légale ?"
+    help: "La version électronique fait foi : un PDF imprimé ou une copie modifiable ne suffisent pas."
+    criticality: 2
+    weight: 1
+    effort: 2
+    action: "Mettre en place un archivage à valeur probante des factures électroniques."
+    evidence: "Contrat ou paramétrage d'archivage"
+  - id: ei-accountant-aligned
+    theme: "Organisation"
+    text: "Votre expert-comptable est-il associé au projet et connaît-il votre plateforme ?"
+    help: "Le cabinet est souvent le premier concerné par les flux ; son outil doit dialoguer avec le vôtre."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Organiser un point avec l'expert-comptable sur la plateforme et les flux."
+  - id: ei-staff-trained
+    theme: "Organisation"
+    text: "Les personnes qui saisissent ou valident les factures ont-elles été formées au nouveau circuit ?"
+    help: "Une formation courte évite les factures bloquées et les relances fournisseurs."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Former les équipes comptabilité et achats au nouveau circuit."
+  - id: ei-fallback
+    theme: "Organisation"
+    text: "Une procédure existe-t-elle en cas d'indisponibilité de la plateforme ou de facture rejetée ?"
+    help: "Prévoir l'incident évite de bloquer les paiements et la trésorerie."
+    criticality: 1
+    weight: 1
+    effort: 1
+    action: "Rédiger une procédure de secours pour les factures rejetées ou en attente."
