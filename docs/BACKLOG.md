@@ -1,0 +1,66 @@
+# Backlog et critères d'acceptation
+
+Statuts : ☐ à faire · ◐ en cours · ☑ fait (vérifié par exécution).
+
+## Phase 1 — Socle
+- ☐ **S1 Qualité** : `npm run lint`, `typecheck`, `test`, `build` passent en local et en CI.
+- ☐ **S2 Environnement** : démarrage refusé si une variable requise manque ou si une clé Stripe `sk_live_` est fournie.
+- ☐ **S3 Auth** : connexion par email + mot de passe Argon2id ; message d'erreur générique ; verrouillage après 5 échecs (1 min, puis 5, puis 15) ; TOTP obligatoire pour SUPER_ADMIN et CONSULTANT.
+- ☐ **S4 RBAC** : matrice rôle × permission dans un fichier unique, testée exhaustivement.
+- ☐ **S5 Multi-tenant** : test automatisé — l'utilisateur de l'org A reçoit 404 sur chaque ressource de l'org B (lecture et écriture).
+- ☐ **S6 Journal d'audit** : toute action sensible écrit une entrée ; `UPDATE`/`DELETE` refusés par la base ; chaîne de hash vérifiable.
+- ☐ **S7 SIREN** : format 9 chiffres + clé de Luhn (cas La Poste `356000000` géré), testé.
+- ☐ **S8 Exploitation** : `/health` renvoie 200 et l'état de la base ; logs pino JSON sans PII.
+
+## Phase 2 — Design system
+- ☐ **D1** Jetons couleur/typo/espacement/motion en variables CSS, thèmes sombre et clair.
+- ☐ **D2** Composants de base documentés dans Storybook avec leurs états.
+- ☐ **D3** axe-core sans violation sur les stories et les pages.
+- ☐ **D4** Mouvement réduit : préférence système + interrupteur ; aucune animation de déplacement en mode réduit.
+
+## Phase 3 — Vitrine
+- ☐ **V1** Accueil en 9 scènes, lisible et complet sans JavaScript d'animation.
+- ☐ **V2** Cairn 3D chargé en différé, repli statique si WebGL indisponible ou mouvement réduit.
+- ☐ **V3** Diagnostic gratuit 10 questions → score + 3 actions prioritaires → email avec consentement explicite → lead CRM.
+- ☐ **V4** Pages secteurs générées depuis `content/sectors/` ; pages légales ; blog.
+- ☐ **V5** Lighthouse CI : LCP < 2,5 s, CLS < 0,05, TBT < 300 ms, accessibilité ≥ 95.
+
+## Phase 4 — Cœur métier
+- ☐ **M1 Onboarding** : création d'organisation avec SIREN valide, consentements horodatés et versionnés, invitations à usage unique expirant en 7 jours.
+- ☐ **M2 Audit** : référentiels YAML (e-facture ≥ 15, cyber ≥ 25, RGPD ≥ 15, NIS2 indicatif) ; mode scènes + liste ; sauvegarde automatique ; historique des réponses.
+- ☐ **M3 Preuves** : upload limité (PDF, PNG, JPEG, WebP, DOCX, XLSX, TXT, CSV ; 15 Mo), octets magiques vérifiés, scan, date de validité.
+- ☐ **M4 Scoring** : fonction pure testée (cas limites) ; score par domaine et global ; historique.
+- ☐ **M5 Plan d'action** : généré depuis les réponses, priorisé ; vues tableau, kanban, calendrier ; terminer une action met à jour le score en direct.
+- ☐ **M6 Rapports** : PDF synthèse (2–3 pages) et détaillé ; CSV ; rapport web à lien signé, expirable, révocable ; mention « aide à la décision ».
+
+## Phase 5 — Revenus
+- ☐ **R1** Offres paramétrables, Checkout Stripe test, portail client.
+- ☐ **R2** Webhooks signés et idempotents (rejouer un événement ne change rien).
+- ☐ **R3** Échec de paiement → relances → suspension douce (lecture seule) après délai paramétrable.
+- ☐ **R4** Prescripteurs : lien de parrainage, attribution, commissions, export CSV mensuel, aucun accès aux données de conformité sans consentement tracé.
+- ☐ **R5** CRM : pipeline 6 étapes, import CSV, séquence d'emails, désinscription fonctionnelle, registre des consentements.
+
+## Phase 6 — Pilotage et fidélisation
+- ☐ **P1** Tableaux de bord consultant (portefeuille, clients à risque) et admin (MRR, churn, entonnoir, secteurs, prescripteurs).
+- ☐ **P2** Administration des référentiels (import/export, versionnage, publication), modèles d'emails, offres, utilisateurs, journal d'audit.
+- ☐ **P3** Trust Center publiable avec sélection fine, badge « Kairn Vérifié », révocable.
+- ☐ **P4** Palette Cmd/Ctrl+K, raccourcis affichés.
+- ☐ **P5** Résumé hebdomadaire (email + in-app), progression (niveaux, jalons, séries), sans dark pattern.
+- ☐ **P6** Comparaison anonymisée affichée seulement si cohorte ≥ 10.
+- ☐ **P7** Mode présentation, mode démo, PWA installable.
+
+## Phase 7 — Durcissement
+- ☐ **H1** Playwright : parcours démo complet, permissions, isolation, axe.
+- ☐ **H2** Tests visuels de non-régression.
+- ☐ **H3** Test de charge simple (`/health`, accueil, API diagnostic).
+- ☐ **H4** Revue de sécurité consignée dans `docs/SECURITY.md`.
+
+## Phase 8 — Livraison
+- ☐ **L1** README (installation < 10 min), DEPLOIEMENT, EXPLOITATION, RGPD.
+- ☐ **L2** `docker compose up` lance l'application avec la démo.
+
+## Évolutions ultérieures (hors périmètre initial)
+- Row Level Security Postgres en défense en profondeur (D-006).
+- Traduction anglaise de l'interface (structure i18n prête).
+- Connecteurs comptables (Pennylane, Cegid…) pour l'audit facturation électronique.
+- Signature électronique des rapports.
