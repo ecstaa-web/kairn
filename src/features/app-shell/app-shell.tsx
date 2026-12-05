@@ -22,6 +22,7 @@ import {
   Volume2,
   VolumeX,
   Waves,
+  CreditCard,
 } from "lucide-react";
 import { Logo } from "@/features/marketing/logo";
 import { Sheet, SheetContent, SheetTrigger } from "@/design-system/components/overlay";
@@ -37,6 +38,7 @@ const ICONS: Record<NavKey, typeof Gauge> = {
   evidence: FolderLock,
   reports: FileText,
   team: Users,
+  billing: CreditCard,
 };
 
 export type ShellOrg = { id: string; name: string };

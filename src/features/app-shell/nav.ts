@@ -1,6 +1,6 @@
 import type { Permission } from "@/server/rbac";
 
-export type NavKey = "cockpit" | "audit" | "plan" | "evidence" | "reports" | "team";
+export type NavKey = "cockpit" | "audit" | "plan" | "evidence" | "reports" | "team" | "billing";
 
 export type NavItem = { key: NavKey; href: string; label: string; permission: Permission };
 
@@ -12,4 +12,5 @@ export const NAV: readonly NavItem[] = [
   { key: "evidence", href: "/app/preuves", label: "Preuves", permission: "evidence:read" },
   { key: "reports", href: "/app/rapports", label: "Rapports", permission: "reports:read" },
   { key: "team", href: "/app/equipe", label: "Équipe", permission: "members:read" },
+  { key: "billing", href: "/app/abonnement", label: "Abonnement", permission: "billing:read" },
 ];

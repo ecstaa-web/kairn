@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { requireCtx } from "@/server/auth/context";
+import { allowed } from "@/server/auth/guard";
 import { listEvidence } from "@/features/evidence/service";
 import { getAssessmentView } from "@/features/audit/service";
 import { EvidenceVault } from "@/features/evidence/ui/evidence-vault";
 import { ALLOWED_TYPES } from "@/server/security/file-type";
-import { can } from "@/server/rbac";
 import { deleteEvidenceAction } from "./actions";
 
 export const metadata: Metadata = { title: "Preuves" };
@@ -45,8 +45,8 @@ export default async function EvidencePage() {
         questions={view.questions
           .filter((q) => view.answers[q.id])
           .map((q) => ({ id: q.id, label: short(q.text) }))}
-        canUpload={can(ctx.role, "evidence:upload")}
-        canDelete={can(ctx.role, "evidence:delete")}
+        canUpload={allowed(ctx, "evidence:upload")}
+        canDelete={allowed(ctx, "evidence:delete")}
         remove={deleteEvidenceAction}
       />
     </div>

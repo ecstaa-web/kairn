@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { requireCtx } from "@/server/auth/context";
+import { allowed } from "@/server/auth/guard";
 import { listTeam } from "@/features/team/service";
 import { TeamManager } from "@/features/team/team-manager";
-import { can, ROLE_LABELS } from "@/server/rbac";
+import { ROLE_LABELS } from "@/server/rbac";
 import { inviteAction, removeMemberAction, revokeInvitationAction } from "./actions";
 
 export const metadata: Metadata = { title: "Équipe" };
@@ -33,7 +34,7 @@ export default async function TeamPage() {
           roleLabel: ROLE_LABELS[i.role],
           expiresAt: i.expiresAt.toISOString(),
         }))}
-        canManage={can(ctx.role, "members:manage")}
+        canManage={allowed(ctx, "members:manage")}
         invite={inviteAction}
         revoke={revokeInvitationAction}
         remove={removeMemberAction}

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { requireCtx } from "@/server/auth/context";
+import { allowed } from "@/server/auth/guard";
 import { listReports } from "@/features/reports/data";
 import { listShareLinks } from "@/features/reports/share";
 import { ReportsCenter } from "@/features/reports/ui/reports-center";
 import { Disclaimer } from "@/design-system/components/disclaimer";
-import { can } from "@/server/rbac";
 import { createShareAction, generateReportAction, revokeShareAction } from "./actions";
 
 export const metadata: Metadata = { title: "Rapports" };
@@ -44,8 +44,8 @@ export default async function ReportsPage() {
             expiresAt: l.expiresAt.toISOString(),
             views: l.viewCount,
           }))}
-        canGenerate={can(ctx.role, "reports:generate")}
-        canShare={can(ctx.role, "reports:share")}
+        canGenerate={allowed(ctx, "reports:generate")}
+        canShare={allowed(ctx, "reports:share")}
         generate={generateReportAction}
         share={createShareAction}
         revoke={revokeShareAction}

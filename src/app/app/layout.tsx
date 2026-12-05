@@ -6,6 +6,7 @@ import { accessibleOrganizations, getCtx, requireUser } from "@/server/auth/cont
 import { can, ROLE_LABELS } from "@/server/rbac";
 import { logoutAction } from "@/app/(auth)/actions";
 import { switchOrgAction } from "./shell-actions";
+import { BillingBanner } from "@/features/billing/ui/billing-banner";
 
 export const metadata: Metadata = {
   title: { default: "Cockpit", template: "%s · Kairn" },
@@ -20,6 +21,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     cookies(),
   ]);
   const nav = ctx ? NAV.filter((n) => can(ctx.role, n.permission)) : [];
+  const subscription = ctx
+    ? await ctx.tdb.subscription.findFirst({ select: { status: true } })
+    : null;
+  const billingState =
+    ctx?.org.status === "SUSPENDED"
+      ? "suspended"
+      : subscription?.status === "PAST_DUE"
+        ? "past_due"
+        : null;
   return (
     <AppShell
       user={{ name: session.user.name, email: session.user.email }}
@@ -31,6 +41,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       switchOrg={switchOrgAction}
       logout={logoutAction}
     >
+      {billingState && ctx ? (
+        <BillingBanner state={billingState} canManage={can(ctx.role, "billing:manage")} />
+      ) : null}
       {children}
     </AppShell>
   );

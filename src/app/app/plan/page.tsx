@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { requireCtx } from "@/server/auth/context";
+import { allowed } from "@/server/auth/guard";
 import { listActions } from "@/features/actions/service";
 import { getAssessmentView } from "@/features/audit/service";
 import { PlanBoard } from "@/features/actions/ui/plan-board";
 import { getScoringFile } from "@/content/load";
-import { can } from "@/server/rbac";
 import { Disclaimer } from "@/design-system/components/disclaimer";
 import { completeActionAction, moveActionAction, updateActionAction } from "./actions";
 
@@ -38,7 +38,7 @@ export default async function PlanPage() {
         members={members.map((m) => ({ id: m.user.id, name: m.user.name }))}
         domains={Object.fromEntries(Object.entries(scoring.domains).map(([k, d]) => [k, d.label]))}
         initialScore={view.score.global}
-        canEdit={can(ctx.role, "actions:update")}
+        canEdit={allowed(ctx, "actions:update")}
         complete={completeActionAction}
         move={moveActionAction}
         update={updateActionAction}

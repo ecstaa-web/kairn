@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { requireCtx } from "@/server/auth/context";
+import { allowed } from "@/server/auth/guard";
 import { getAssessmentView } from "@/features/audit/service";
 import { buildScenes } from "@/features/audit/bundle";
 import { AuditWorkspace } from "@/features/audit/ui/audit-workspace";
 import { getScoringFile } from "@/content/load";
-import { can } from "@/server/rbac";
 import { Disclaimer } from "@/design-system/components/disclaimer";
 import { answerHistoryAction, saveAnswerAction } from "./actions";
 
@@ -46,7 +46,7 @@ export default async function AuditPage({
             Object.entries(view.score.domains).map(([k, d]) => [k, d.score]),
           ),
         }}
-        readOnly={view.assessment.status === "VALIDATED" || !can(ctx.role, "assessment:answer")}
+        readOnly={view.assessment.status === "VALIDATED" || !allowed(ctx, "assessment:answer")}
         statusLabel={`${STATUS_LABEL[view.assessment.status]} · référentiel ${view.bundle.version}`}
         initialMode={mode === "liste" ? "list" : "scenes"}
         save={saveAnswerAction}
