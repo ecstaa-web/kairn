@@ -7,6 +7,7 @@ import { Card } from "@/design-system/components/card";
 import { Input } from "@/design-system/components/form";
 import { buttonVariants } from "@/design-system/components/button-variants";
 import { checkAuditChainAction } from "../actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Journal d'audit" };
 
@@ -41,7 +42,7 @@ export default async function JournalPage({
   return (
     <div className="mx-auto grid max-w-[1240px] gap-8">
       <header>
-        <h1 className="text-h1">Journal d&apos;audit.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.journal}.</h1>
         <p className="text-lead mt-2 max-w-[66ch]">
           Chaque action sensible, horodatée et chaînée à la précédente par un condensat SHA-256. Les
           entrées ne peuvent être ni modifiées ni supprimées par l&apos;application.

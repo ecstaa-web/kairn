@@ -5,6 +5,7 @@ import { TemplateEditor } from "@/features/admin/ui/admin-controls";
 import { Card } from "@/design-system/components/card";
 import { Badge } from "@/design-system/components/status";
 import { resetTemplateAction, saveTemplateAction } from "../actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Modèles d'emails" };
 
@@ -14,7 +15,7 @@ export default async function TemplatesPage() {
   return (
     <div className="mx-auto grid max-w-[1240px] gap-8">
       <header>
-        <h1 className="text-h1">Modèles d&apos;emails.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.templates}.</h1>
         <p className="text-lead mt-2 max-w-[66ch]">
           Les relances envoyées aux prospects qui ont accepté de recevoir nos emails. Ton sobre, une
           seule idée par message, jamais de fausse urgence.

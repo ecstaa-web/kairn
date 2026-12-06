@@ -8,6 +8,7 @@ import { Card } from "@/design-system/components/card";
 import { Badge, StatusPill, healthFromScore } from "@/design-system/components/status";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { buttonVariants } from "@/design-system/components/button-variants";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Espace partenaire" };
 
@@ -55,7 +56,7 @@ export default async function PartnerPage() {
     <div className="mx-auto grid max-w-[1240px] gap-8">
       <header>
         <p className="text-fg-subtle text-[0.875rem]">{data.prescriber.firmName}</p>
-        <h1 className="text-h1">Espace partenaire.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.partner}.</h1>
         <p className="text-lead mt-2 max-w-[62ch]">
           Recommandez Kairn à vos clients : vous suivez leur inscription et vos commissions, jamais
           leurs données de conformité sans leur accord explicite.

@@ -18,7 +18,6 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={`${t.common.language} : ${LOCALE_LABELS[locale].name}`}
         aria-busy={pending}
         className={cn(
           "text-fg-muted hover:text-fg hover:bg-surface-2 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-2.5 text-[0.8125rem] font-[600] transition-colors aria-busy:opacity-60",
@@ -26,7 +25,9 @@ export function LocaleSwitcher({ className }: { className?: string }) {
         )}
       >
         <Languages aria-hidden className="size-4" />
+        <span className="sr-only">{t.common.language} : </span>
         {LOCALE_LABELS[locale].short}
+        <span className="sr-only"> ({LOCALE_LABELS[locale].name})</span>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content

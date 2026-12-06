@@ -40,6 +40,8 @@ import { useMotionPreference } from "@/design-system/motion/preference";
 import { spring } from "@/design-system/motion/tokens";
 import { cn } from "@/lib/cn";
 import type { NavItem, NavKey } from "./nav";
+import { useT } from "@/i18n/client";
+import { LocaleSwitcher } from "@/i18n/locale-switcher";
 
 const ICONS: Record<NavKey, typeof Gauge> = {
   cockpit: Gauge,
@@ -120,6 +122,7 @@ function NavLinks({
   layoutId: string;
 }) {
   const pathname = usePathname();
+  const labels = useT().app.nav;
   return (
     <ul className="flex flex-col gap-0.5">
       {nav.map((item) => {
@@ -145,7 +148,7 @@ function NavLinks({
                 />
               ) : null}
               <Icon className={cn("relative size-[18px]", active && "text-accent")} aria-hidden />
-              <span className="relative">{item.label}</span>
+              <span className="relative">{labels[item.key] ?? item.label}</span>
             </Link>
           </li>
         );
@@ -224,6 +227,7 @@ function OrgSwitcher({
 function UserMenu({ user, theme: initialTheme, logout }: Pick<Props, "user" | "theme" | "logout">) {
   const { preference, setPreference, soundEnabled, setSoundEnabled } = useMotionPreference();
   const theme = useTheme(initialTheme);
+  const t = useT().app.shell;
   const initials = user.name
     .split(/\s+/)
     .map((p) => p[0])
@@ -270,7 +274,7 @@ function UserMenu({ user, theme: initialTheme, logout }: Pick<Props, "user" | "t
             ) : (
               <Moon className="size-4" aria-hidden />
             )}
-            {theme === "dark" ? "Thème clair" : "Thème sombre"}
+            {theme === "dark" ? t.lightTheme : t.darkTheme}
           </DropdownMenu.Item>
           <DropdownMenu.CheckboxItem
             className={item}
@@ -279,7 +283,7 @@ function UserMenu({ user, theme: initialTheme, logout }: Pick<Props, "user" | "t
             onCheckedChange={(v) => setPreference(v ? "reduced" : "auto")}
           >
             <Waves className="size-4" aria-hidden />
-            <span className="flex-1">Réduire les animations</span>
+            <span className="flex-1">{t.reduceMotion}</span>
             <DropdownMenu.ItemIndicator>
               <Check className="text-accent size-4" aria-hidden />
             </DropdownMenu.ItemIndicator>
@@ -295,7 +299,7 @@ function UserMenu({ user, theme: initialTheme, logout }: Pick<Props, "user" | "t
             ) : (
               <VolumeX className="size-4" aria-hidden />
             )}
-            <span className="flex-1">Sons d&apos;interface</span>
+            <span className="flex-1">{t.sounds}</span>
             <DropdownMenu.ItemIndicator>
               <Check className="text-accent size-4" aria-hidden />
             </DropdownMenu.ItemIndicator>
@@ -304,7 +308,7 @@ function UserMenu({ user, theme: initialTheme, logout }: Pick<Props, "user" | "t
           {/* Appel direct de l'action serveur : un formulaire dans le menu serait démonté à sa fermeture. */}
           <DropdownMenu.Item className={item} onSelect={() => void logout()}>
             <LogOut className="size-4" aria-hidden />
-            Se déconnecter
+            {t.logout}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
@@ -316,16 +320,18 @@ function UserMenu({ user, theme: initialTheme, logout }: Pick<Props, "user" | "t
 export function AppShell(props: Props) {
   const { nav, platformNav, children } = props;
   const [open, setOpen] = useState(false);
+  const t = useT();
   return (
     <div className="min-h-svh lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
       <aside className="border-border bg-bg-raised sticky top-0 hidden h-svh flex-col gap-6 border-r px-3 py-5 lg:flex">
-        <Link href="/app" className="px-3" aria-label="Kairn, cockpit">
+        <Link href="/app" className="px-3" aria-label={t.app.shell.cockpitLabel}>
           <Logo />
         </Link>
         <OrgSwitcher {...props} />
-        <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto">
+        <nav aria-label={t.app.shell.mainNav} className="flex-1 overflow-y-auto">
           <Navigation nav={nav} platformNav={platformNav} suffix="" />
         </nav>
+        <LocaleSwitcher className="mx-1 self-start" />
         <UserMenu {...props} />
       </aside>
 
@@ -333,14 +339,14 @@ export function AppShell(props: Props) {
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
             className="hover:bg-surface-2 -ml-1.5 grid size-10 place-items-center rounded-[10px]"
-            aria-label="Ouvrir le menu"
+            aria-label={t.common.openMenu}
           >
             <Menu className="size-5" aria-hidden />
           </SheetTrigger>
-          <SheetContent title="Menu" side="left">
+          <SheetContent title={t.common.menu} side="left">
             <div className="flex h-full flex-col gap-6">
               <OrgSwitcher {...props} />
-              <nav aria-label="Navigation principale">
+              <nav aria-label={t.app.shell.mainNav}>
                 <Navigation
                   nav={nav}
                   platformNav={platformNav}
@@ -354,11 +360,12 @@ export function AppShell(props: Props) {
             </div>
           </SheetContent>
         </Sheet>
-        <Link href="/app" aria-label="Kairn, cockpit">
+        <Link href="/app" aria-label={t.app.shell.cockpitLabel}>
           <Logo />
         </Link>
+        <LocaleSwitcher className="ml-auto" />
         {props.org ? (
-          <span className="text-fg-muted ml-auto truncate text-[0.8125rem]">{props.org.name}</span>
+          <span className="text-fg-muted truncate text-[0.8125rem]">{props.org.name}</span>
         ) : null}
       </header>
 

@@ -2,9 +2,10 @@
 
 import { clientIpHash } from "@/server/http";
 import { requestDiagnosticReport, submitDiagnostic } from "@/features/diagnostic/service";
+import { getLocale } from "@/i18n/server";
 
 export async function submitDiagnosticAction(input: unknown) {
-  return submitDiagnostic(input, await clientIpHash());
+  return submitDiagnostic(input, await clientIpHash(), await getLocale());
 }
 
 /** prescriberCode provient du lien de parrainage (?ref=), sans cookie ni traceur. */

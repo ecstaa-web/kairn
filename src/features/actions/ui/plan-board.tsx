@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -194,7 +195,7 @@ export function PlanBoard(props: Props) {
       <header className="mb-8 flex flex-wrap items-center gap-6">
         <ScoreRing score={score} size={104} stroke={8} delta={delta} label="Score global" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-h1">Plan d&apos;action.</h1>
+          <h1 className="text-h1">{useT().app.nav.plan}.</h1>
           <p className="text-fg-muted mt-2">
             {done} terminée{done > 1 ? "s" : ""} sur {actions.length}. Les actions sont classées par
             priorité : criticité × gain ÷ effort.

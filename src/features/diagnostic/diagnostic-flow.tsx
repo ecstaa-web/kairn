@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -18,18 +19,11 @@ import { requestReportAction, submitDiagnosticAction } from "@/app/(marketing)/d
 
 export type FlowQuestion = { id: string; domain: string; text: string; help: string };
 
-const CHOICES: { value: DiagnosticAnswer; label: string }[] = [
-  { value: "yes", label: "Oui" },
-  { value: "partial", label: "En partie" },
-  { value: "no", label: "Non" },
-  { value: "unknown", label: "Je ne sais pas" },
-];
+const CHOICE_VALUES: DiagnosticAnswer[] = ["yes", "partial", "no", "unknown"];
 
-const ERRORS: Record<string, string> = {
-  rate_limited: "Trop de tentatives depuis votre connexion. Réessayez dans une heure.",
-  invalid: "Le diagnostic est incomplet. Rechargez la page pour recommencer.",
-  not_found: "Ce diagnostic a expiré. Recommencez-le pour recevoir votre résultat.",
-};
+function useDiag() {
+  return useT().diagnostic;
+}
 
 export function DiagnosticFlow({
   questions,
@@ -41,7 +35,7 @@ export function DiagnosticFlow({
 }: {
   questions: FlowQuestion[];
   domainLabels: Record<string, string>;
-  levels: { label: string; min: number }[];
+  levels: { key: string; label: string; min: number }[];
   consentTexts: { report: string; marketing: string };
   sector?: string;
   prescriberCode?: string;
@@ -54,6 +48,9 @@ export function DiagnosticFlow({
   const [pending, startTransition] = useTransition();
   const { reduced, soundEnabled } = useMotionPreference();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const L = useDiag();
+  const ERRORS = L.errors as Record<string, string>;
+  const CHOICES = CHOICE_VALUES.map((value, i) => ({ value, label: L.choices[i] ?? value }));
   const q = questions[index];
   const total = questions.length;
 
@@ -73,7 +70,7 @@ export function DiagnosticFlow({
         } else setError(ERRORS[res.error] ?? ERRORS.invalid!);
       });
     },
-    [sector, soundEnabled],
+    [sector, soundEnabled, ERRORS],
   );
 
   const choose = useCallback(
@@ -106,7 +103,7 @@ export function DiagnosticFlow({
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, select")) return;
       const n = Number(e.key);
-      if (n >= 1 && n <= 4) choose(CHOICES[n - 1]!.value);
+      if (n >= 1 && n <= 4) choose(CHOICE_VALUES[n - 1]!);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -120,7 +117,7 @@ export function DiagnosticFlow({
       <ResultView
         result={result}
         domainLabels={domainLabels}
-        levelLabel={level?.label}
+        levelLabel={level ? (L.levels[level.key] ?? level.label) : undefined}
         consentTexts={consentTexts}
         headingRef={headingRef}
         prescriberCode={prescriberCode}
@@ -141,11 +138,11 @@ export function DiagnosticFlow({
           disabled={index === 0 || pending}
           className={cn(index === 0 && "invisible")}
         >
-          <ArrowLeft className="size-4" aria-hidden /> Précédente
+          <ArrowLeft className="size-4" aria-hidden /> {L.previous}
         </Button>
         <Progress
           value={((index + (answers[q!.id] ? 1 : 0)) / total) * 100}
-          label="Progression du diagnostic"
+          label={L.progress}
           className="flex-1"
         />
         <span className="tabular text-fg-muted text-[0.875rem]">
@@ -188,7 +185,7 @@ export function DiagnosticFlow({
             </h1>
             <details className="group mt-6 max-w-[40rem]">
               <summary className="text-fg-muted hover:text-fg inline-flex cursor-pointer list-none items-center gap-2 text-[0.9375rem] [&::-webkit-details-marker]:hidden">
-                <Info className="size-4" aria-hidden /> Pourquoi c&apos;est important
+                <Info className="size-4" aria-hidden /> {L.why}
               </summary>
               <p className="text-fg-muted mt-3 text-[1rem] leading-relaxed">{q!.help}</p>
             </details>
@@ -246,10 +243,7 @@ export function DiagnosticFlow({
           </p>
         ) : null}
       </div>
-      <p className="text-fg-subtle mt-4 text-[0.8125rem]">
-        Aucune donnée personnelle n&apos;est demandée pour obtenir votre score. Réponses anonymes,
-        conservées 12 mois à des fins statistiques.
-      </p>
+      <p className="text-fg-subtle mt-4 text-[0.8125rem]">{L.privacy}</p>
     </section>
   );
 }
@@ -270,6 +264,7 @@ function ResultView({
   headingRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
   const { reduced } = useMotionPreference();
+  const L = useDiag();
   const { data } = result;
   const appear = (delay: number) =>
     reduced
@@ -297,13 +292,7 @@ function ResultView({
             aria-hidden
             className="absolute inset-[-20%] -z-10 rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)]"
           />
-          <ScoreRing
-            score={data.global}
-            size={280}
-            stroke={16}
-            label="Votre score de conformité"
-            breathing
-          />
+          <ScoreRing score={data.global} size={280} stroke={16} label={L.ringLabel} breathing />
         </motion.div>
         <div>
           <motion.h1
@@ -313,12 +302,11 @@ function ResultView({
             className="text-h1 outline-none"
             {...appear(0.3)}
           >
-            Votre score{"\u00a0"}: {data.global} sur 100.
+            {L.result(data.global)}
           </motion.h1>
           {levelLabel ? (
             <motion.p className="text-lead mt-4" {...appear(0.4)}>
-              Niveau estimé{"\u00a0"}: <strong className="text-fg">{levelLabel}</strong>. Voici ce
-              qui vous en sépare du suivant.
+              {L.levelPrefix} <strong className="text-fg">{levelLabel}</strong>. {L.levelSuffix}
             </motion.p>
           ) : null}
           <motion.div {...appear(0.5)}>
@@ -336,7 +324,7 @@ function ResultView({
 
       <div className="mt-20 grid gap-10 lg:grid-cols-2">
         <div>
-          <h2 className="text-h2">Vos trois actions prioritaires</h2>
+          <h2 className="text-h2">{L.actionsTitle}</h2>
           <ol className="mt-8 grid gap-3">
             {data.actions.map((a, i) => (
               <motion.li
@@ -358,11 +346,7 @@ function ResultView({
                 ) : null}
               </motion.li>
             ))}
-            {data.actions.length === 0 ? (
-              <li className="text-fg-muted">
-                Aucune action urgente : vos fondamentaux sont en place.
-              </li>
-            ) : null}
+            {data.actions.length === 0 ? <li className="text-fg-muted">{L.noAction}</li> : null}
           </ol>
           <Disclaimer kind="regulatoryDraft" className="mt-6" />
         </div>
@@ -392,12 +376,14 @@ function EmailCapture({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
+  const L = useDiag();
+  const ERRORS: Record<string, string> = L.errors;
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const local: Record<string, string> = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) local.email = "Adresse email invalide";
-    if (!consent) local.consent = "Votre accord est nécessaire pour recevoir le résultat.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) local.email = L.invalidEmail;
+    if (!consent) local.consent = L.consentNeeded;
     setErrors(local);
     if (Object.keys(local).length) return;
     startTransition(async () => {
@@ -419,13 +405,10 @@ function EmailCapture({
     return (
       <div className="bg-surface-1 shadow-2 rounded-[28px] p-8" role="status">
         <Mail className="text-accent size-8" aria-hidden />
-        <h2 className="text-h3 mt-4">C&apos;est envoyé.</h2>
-        <p className="text-fg-muted mt-3">
-          Votre résultat détaillé arrive dans votre boîte de réception. Pour aller plus loin,
-          l&apos;audit complet couvre plus de 60 points de contrôle.
-        </p>
+        <h2 className="text-h3 mt-4">{L.sentTitle}</h2>
+        <p className="text-fg-muted mt-3">{L.sentText}</p>
         <Button asChild className="mt-6">
-          <Link href="/inscription?source=diagnostic">Créer mon espace Kairn</Link>
+          <Link href="/inscription?source=diagnostic">{L.createSpace}</Link>
         </Button>
       </div>
     );
@@ -438,13 +421,11 @@ function EmailCapture({
       aria-labelledby="capture-title"
     >
       <h2 id="capture-title" className="text-h3">
-        Recevoir le résultat détaillé
+        {L.captureTitle}
       </h2>
-      <p className="text-fg-muted mt-2 text-[0.9375rem]">
-        Score par domaine, actions et liens utiles, dans votre boîte mail.
-      </p>
+      <p className="text-fg-muted mt-2 text-[0.9375rem]">{L.captureLead}</p>
       <div className="mt-6 grid gap-4">
-        <Field label="Email professionnel" error={errors.email}>
+        <Field label={L.email} error={errors.email}>
           {(p) => (
             <Input
               {...p}
@@ -456,7 +437,7 @@ function EmailCapture({
             />
           )}
         </Field>
-        <Field label="Entreprise (facultatif)">
+        <Field label={L.company}>
           {(p) => (
             <Input
               {...p}
@@ -478,7 +459,7 @@ function EmailCapture({
               className="mt-0.5"
             />
             <span>
-              {consentTexts.report} <span className="text-fg-subtle">(obligatoire)</span>
+              {consentTexts.report} <span className="text-fg-subtle">{L.required}</span>
             </span>
           </label>
           {errors.consent ? (
@@ -495,7 +476,7 @@ function EmailCapture({
             className="mt-0.5"
           />
           <span>
-            {consentTexts.marketing} <span className="text-fg-subtle">(facultatif)</span>
+            {consentTexts.marketing} <span className="text-fg-subtle">{L.optional}</span>
           </span>
         </label>
       </div>
@@ -505,12 +486,12 @@ function EmailCapture({
         </p>
       ) : null}
       <Button type="submit" className="mt-6 w-full" disabled={pending}>
-        {pending ? "Envoi…" : "Recevoir mon résultat"}
+        {pending ? L.sending : L.submit}
       </Button>
       <p className="text-fg-subtle mt-4 text-[0.8125rem]">
-        Vos données sont hébergées dans l&apos;Union européenne et ne sont jamais revendues.{" "}
+        {L.hosting} {L.consentNote ? `${L.consentNote} ` : null}
         <Link href="/confidentialite" className="underline underline-offset-2">
-          Politique de confidentialité
+          {L.privacyLink}
         </Link>
         .
       </p>

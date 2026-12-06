@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolveLocale } from "@/i18n/config";
 import { DICTS } from "@/i18n/dict";
+import { PAGE_TEXTS } from "@/i18n/pages";
 import { getDiagnostic, getPlans, getSectors, getStats, overlay } from "@/content/load";
 
 /** Chemins des feuilles d'un dictionnaire (les tableaux comptent comme une feuille avec leur longueur). */
@@ -14,6 +15,11 @@ function shape(o: unknown, prefix = ""): string[] {
 }
 
 describe("langues", () => {
+  it("les textes des pages secondaires ont la même forme dans les trois langues", () => {
+    expect(shape(PAGE_TEXTS.en)).toEqual(shape(PAGE_TEXTS.fr));
+    expect(shape(PAGE_TEXTS.it)).toEqual(shape(PAGE_TEXTS.fr));
+  });
+
   it("choix enregistré, puis navigateur, puis français", () => {
     expect(resolveLocale("it", "en-GB,en;q=0.9")).toBe("it");
     expect(resolveLocale(undefined, "de-DE,en;q=0.8,fr;q=0.5")).toBe("en");

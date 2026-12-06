@@ -65,7 +65,7 @@ export function Gallery() {
   );
   return (
     <section aria-label={g.title} className="py-[calc(var(--space-section)/2)]">
-      <HorizontalGallery header={header} count={VISUALS.length}>
+      <HorizontalGallery header={header} count={VISUALS.length} label={g.title}>
         {g.items.map((item, i) => {
           const V = VISUALS[i]!;
           return (

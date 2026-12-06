@@ -6,6 +6,7 @@ import { getPipeline } from "@/features/crm/service";
 import { PipelineBoard } from "@/features/crm/ui/pipeline-board";
 import { buttonVariants } from "@/design-system/components/button-variants";
 import { importLeadsAction, moveLeadAction } from "./actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Prospects" };
 
@@ -19,7 +20,7 @@ export default async function CrmPage() {
     <div className="mx-auto grid max-w-[1640px] gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-h1">Prospects.</h1>
+          <h1 className="text-h1">{(await getT()).app.nav.crm}.</h1>
           <p className="text-lead mt-2 max-w-[62ch]">
             {leads.length} prospect{leads.length > 1 ? "s" : ""} · taux de transformation{" "}
             {closed ? Math.round((won / closed) * 100) : 0} % sur les dossiers clos. Glissez une

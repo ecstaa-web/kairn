@@ -8,6 +8,7 @@ import { Input } from "@/design-system/components/form";
 import { Badge, StatusPill } from "@/design-system/components/status";
 import { ROLE_LABELS } from "@/server/rbac";
 import { revokeSessionsAction, unlockUserAction } from "../actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Comptes" };
 
@@ -30,7 +31,7 @@ export default async function UsersPage({
   return (
     <div className="mx-auto grid max-w-[1240px] gap-8">
       <header>
-        <h1 className="text-h1">Comptes.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.users}.</h1>
         <p className="text-lead mt-2 max-w-[66ch]">
           Rôles, double authentification et sessions. Aucun mot de passe ni secret n&apos;est
           affichable ici, par construction.

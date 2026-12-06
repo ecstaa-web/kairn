@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
@@ -55,6 +56,7 @@ function PasswordInput({
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
 }) {
+  const A = useT().auth;
   const [shown, setShown] = useState(false);
   return (
     <div className="relative">
@@ -70,7 +72,7 @@ function PasswordInput({
         type="button"
         onClick={() => setShown((s) => !s)}
         className="text-fg-muted hover:text-fg absolute inset-y-0 right-0 grid w-12 place-items-center"
-        aria-label={shown ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+        aria-label={shown ? A.hidePw : A.showPw}
         aria-pressed={shown}
       >
         {shown ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
@@ -80,6 +82,7 @@ function PasswordInput({
 }
 
 export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
+  const A = useT().auth;
   const [state, action] = useActionState(loginAction, undefined);
   return (
     <form action={action} className="grid gap-5" noValidate data-login>
@@ -93,7 +96,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
       ) : null}
       <FormError state={state} />
       <input type="hidden" name="suite" value={next ?? ""} />
-      <Field label="Email professionnel">
+      <Field label={A.email}>
         {(p) => (
           <Input
             {...p}
@@ -106,23 +109,24 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           />
         )}
       </Field>
-      <Field label="Mot de passe">
+      <Field label={A.password}>
         {(p) => <PasswordInput {...p} name="password" autoComplete="current-password" />}
       </Field>
       <Link
         href="/mot-de-passe-oublie"
         className="text-fg-muted hover:text-fg -mt-2 justify-self-end text-[0.875rem]"
       >
-        Mot de passe oublié
+        {A.forgot}
       </Link>
-      <Submit>Se connecter</Submit>
+      <Submit>{A.submitLogin}</Submit>
     </form>
   );
 }
 
 function CodeField({ label }: { label: string }) {
+  const A = useT().auth;
   return (
-    <Field label={label} hint="6 chiffres, renouvelés toutes les 30 secondes.">
+    <Field label={label} hint={A.codeHint}>
       {(p) => (
         <Input
           {...p}
@@ -141,24 +145,26 @@ function CodeField({ label }: { label: string }) {
 }
 
 export function TotpForm({ next }: { next?: string }) {
+  const A = useT().auth;
   const [state, action] = useActionState(totpAction, undefined);
   return (
     <form action={action} className="grid gap-5">
       <FormError state={state} />
       <input type="hidden" name="suite" value={next ?? ""} />
-      <CodeField label="Code de votre application d'authentification" />
-      <Submit>Vérifier</Submit>
+      <CodeField label={A.totpLabel} />
+      <Submit>{A.verify}</Submit>
     </form>
   );
 }
 
 export function EnrollForm() {
+  const A = useT().auth;
   const [state, action] = useActionState(enrollTotpAction, undefined);
   return (
     <form action={action} className="grid gap-5">
       <FormError state={state} />
-      <CodeField label="Code affiché par l'application" />
-      <Submit>Activer la double authentification</Submit>
+      <CodeField label={A.enrolLabel} />
+      <Submit>{A.enable}</Submit>
     </form>
   );
 }
@@ -174,6 +180,7 @@ export function SignupForm({
   refCode?: string;
   defaults?: { sector?: string };
 }) {
+  const A = useT().auth;
   const [state, action] = useActionState(signupAction, undefined);
   const [terms, setTerms] = useState(false);
   const [marketing, setMarketing] = useState(false);
@@ -184,7 +191,7 @@ export function SignupForm({
       <FormError state={state} />
       <input type="hidden" name="plan" value={plan ?? ""} />
       <input type="hidden" name="ref" value={refCode ?? ""} />
-      <Field label="Votre nom" error={f.name}>
+      <Field label={A.name} error={f.name}>
         {(p) => (
           <Input
             {...p}
@@ -196,7 +203,7 @@ export function SignupForm({
           />
         )}
       </Field>
-      <Field label="Email professionnel" error={f.email}>
+      <Field label={A.email} error={f.email}>
         {(p) => (
           <Input
             {...p}
@@ -209,15 +216,11 @@ export function SignupForm({
           />
         )}
       </Field>
-      <Field
-        label="Mot de passe"
-        hint="12 caractères au moins, avec majuscules, minuscules et chiffres."
-        error={f.password}
-      >
+      <Field label={A.password} hint={A.pwHint} error={f.password}>
         {(p) => <PasswordInput {...p} name="password" autoComplete="new-password" />}
       </Field>
       <div className="border-border mt-2 grid gap-4 border-t pt-5">
-        <Field label="Entreprise" error={f.company}>
+        <Field label={A.company} error={f.company}>
           {(p) => (
             <Input
               {...p}
@@ -229,11 +232,7 @@ export function SignupForm({
             />
           )}
         </Field>
-        <Field
-          label="SIREN"
-          hint="9 chiffres, sur votre extrait Kbis ou avis de situation INSEE."
-          error={f.siren}
-        >
+        <Field label="SIREN" hint={A.sirenHint} error={f.siren}>
           {(p) => (
             <Input
               {...p}
@@ -247,7 +246,7 @@ export function SignupForm({
           )}
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Secteur" error={f.sector}>
+          <Field label={A.sector} error={f.sector}>
             {(p) => (
               <Select
                 {...p}
@@ -257,18 +256,18 @@ export function SignupForm({
                 className="h-11"
               >
                 <option value="" disabled>
-                  Choisir…
+                  {A.choose}
                 </option>
                 {sectors.map((s) => (
                   <option key={s.slug} value={s.slug}>
                     {s.name}
                   </option>
                 ))}
-                <option value="autre">Autre secteur</option>
+                <option value="autre">{A.otherSector}</option>
               </Select>
             )}
           </Field>
-          <Field label="Effectif" error={f.headcount}>
+          <Field label={A.headcount} error={f.headcount}>
             {(p) => (
               <Input
                 {...p}
@@ -291,17 +290,17 @@ export function SignupForm({
             onCheckedChange={setTerms}
             name="terms"
             required
-            aria-label="J'accepte les conditions générales et la politique de confidentialité"
+            aria-label={A.termsAria}
             className="mt-0.5"
           />
           <span>
-            J&apos;accepte les{" "}
+            {A.termsPre}{" "}
             <Link href="/conditions" className="underline underline-offset-2">
-              conditions générales
+              {A.terms}
             </Link>{" "}
-            et la{" "}
+            {A.and}{" "}
             <Link href="/confidentialite" className="underline underline-offset-2">
-              politique de confidentialité
+              {A.privacy}
             </Link>
             .
           </span>
@@ -316,20 +315,19 @@ export function SignupForm({
             checked={marketing}
             onCheckedChange={setMarketing}
             name="marketing"
-            aria-label="Recevoir les conseils de Kairn"
+            aria-label={A.marketingAria}
             className="mt-0.5"
           />
-          <span className="text-fg-muted">
-            Recevoir nos conseils (deux emails par mois au plus, désinscription en un clic).
-          </span>
+          <span className="text-fg-muted">{A.marketing}</span>
         </label>
       </div>
-      <Submit>Créer mon espace</Submit>
+      <Submit>{A.createSpace}</Submit>
     </form>
   );
 }
 
 export function ForgotForm() {
+  const A = useT().auth;
   const [state, action] = useActionState(forgotAction, undefined);
   if (state?.done)
     return (
@@ -343,7 +341,7 @@ export function ForgotForm() {
     );
   return (
     <form action={action} className="grid gap-5">
-      <Field label="Email professionnel">
+      <Field label={A.email}>
         {(p) => (
           <Input {...p} name="email" type="email" autoComplete="email" required className="h-12" />
         )}
@@ -380,6 +378,7 @@ export function InvitationForm({
   email: string;
   loggedInAs: string | null;
 }) {
+  const A = useT().auth;
   const [state, action] = useActionState(acceptInvitationAction, undefined);
   const f = state?.fields ?? {};
   return (
@@ -395,7 +394,7 @@ export function InvitationForm({
           <Field label="Email">
             {(p) => <Input {...p} value={email} readOnly className="h-12 opacity-80" />}
           </Field>
-          <Field label="Votre nom" error={f.name}>
+          <Field label={A.name} error={f.name}>
             {(p) => (
               <Input
                 {...p}

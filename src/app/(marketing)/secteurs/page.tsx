@@ -2,27 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSectors } from "@/content/load";
 import { cn } from "@/lib/cn";
+import { getPageTexts } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Secteurs · Kairn",
-  description:
-    "Kairn adapte l'audit de conformité aux enjeux de votre métier : BTP, cabinets comptables, industrie, commerce, santé, services.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { p } = await getPageTexts();
+  return { title: p.sectors.metaTitle, description: p.sectors.metaDescription };
+}
 
-export default function SectorsPage() {
-  const sectors = getSectors();
+export default async function SectorsPage() {
+  const { locale, p } = await getPageTexts();
+  const sectors = getSectors(locale);
   return (
     <section
       className="container-k pt-36 pb-[var(--space-section)]"
       aria-labelledby="sectors-title"
     >
       <h1 id="sectors-title" className="text-h1 max-w-[16ch]">
-        Votre métier, vos priorités.
+        {p.sectors.title}
       </h1>
-      <p className="text-lead mt-6 max-w-[38rem]">
-        Les mêmes obligations, mais pas les mêmes risques. Kairn ordonne votre plan d&apos;action
-        selon les réalités de votre secteur.
-      </p>
+      <p className="text-lead mt-6 max-w-[38rem]">{p.sectors.lead}</p>
       <ul className="mt-16 grid gap-4 md:grid-cols-6">
         {sectors.map((s) => (
           <li
@@ -46,7 +44,7 @@ export default function SectorsPage() {
                 {s.title}
               </span>
               <span className="text-fg-muted group-hover:text-fg mt-auto pt-6 text-[0.9375rem]">
-                Voir les enjeux du secteur
+                {p.sectors.see}
               </span>
             </Link>
           </li>

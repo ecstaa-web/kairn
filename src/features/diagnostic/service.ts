@@ -1,4 +1,5 @@
 import "server-only";
+import type { Locale } from "@/i18n/config";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { env } from "@/config/env";
@@ -50,10 +51,12 @@ function readDiagnosticToken(token: string): string | null {
 export async function submitDiagnostic(
   raw: unknown,
   ipHash: string | null,
+  locale: Locale = "fr",
 ): Promise<{ ok: true; token: string; result: DiagnosticResult } | ServiceError> {
   const parsed = diagnosticInput.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  const { questions } = getDiagnostic();
+  // Les textes d'action suivent la langue du visiteur ; ids, poids et barème sont identiques.
+  const { questions } = getDiagnostic(locale);
   const ids = new Set(questions.map((q) => q.id));
   const keys = Object.keys(parsed.data.answers);
   if (keys.length !== questions.length || !keys.every((k) => ids.has(k)))

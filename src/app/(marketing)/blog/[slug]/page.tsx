@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FrenchOnlyNotice } from "@/i18n/french-only";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPost, getPosts } from "@/content/markdown";
@@ -33,7 +34,12 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const post = getPost((await params).slug);
   if (!post) notFound();
   return (
-    <article className="container-k pt-36 pb-[var(--space-section)]" aria-labelledby="post-title">
+    <article
+      lang="fr"
+      className="container-k pt-36 pb-[var(--space-section)]"
+      aria-labelledby="post-title"
+    >
+      <FrenchOnlyNotice />
       <Link href="/blog" className="text-fg-muted hover:text-fg text-[0.875rem]">
         Ressources
       </Link>

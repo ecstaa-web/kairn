@@ -75,7 +75,8 @@ function Word({
   range: [number, number];
   progress: MotionValue<number>;
 }) {
-  const opacity = useTransform(progress, range, [0.14, 1]);
+  // 0,5 au minimum : le texte encore « éteint » garde un contraste ≥ 3:1 (gros texte, WCAG 1.4.3).
+  const opacity = useTransform(progress, range, [0.5, 1]);
   return (
     <motion.span style={{ opacity }} className="inline-block pr-[0.25em]">
       {word}
@@ -198,10 +199,13 @@ export function HorizontalGallery({
   header,
   children,
   count,
+  label,
 }: {
   header: ReactNode;
   children: ReactNode;
   count: number;
+  /** Nom de la zone défilante, annoncé quand elle reçoit le focus clavier. */
+  label: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { reduced } = useMotionPreference();
@@ -215,7 +219,12 @@ export function HorizontalGallery({
     <>
       <div className={cn(reduced ? "" : "lg:hidden")}>
         {header}
-        <div className="container-wide mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4">
+        <div
+          role="region"
+          aria-label={label}
+          tabIndex={0}
+          className="container-wide focus-visible:outline-accent mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4"
+        >
           {children}
         </div>
       </div>

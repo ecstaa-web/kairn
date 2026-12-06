@@ -7,6 +7,7 @@ import { Card } from "@/design-system/components/card";
 import { Badge, StatusPill } from "@/design-system/components/status";
 import { buttonVariants } from "@/design-system/components/button-variants";
 import { importReferentialAction, publishReferentialAction } from "../actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Référentiels" };
 
@@ -32,7 +33,7 @@ export default async function ReferentialsPage() {
   return (
     <div className="mx-auto grid max-w-[1240px] gap-8">
       <header>
-        <h1 className="text-h1">Référentiels.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.referentials}.</h1>
         <p className="text-lead mt-2 max-w-[66ch]">
           Le socle de questions est versionné. Un audit reste attaché à la version avec laquelle il
           a commencé ; publier une version ne change que les audits qui démarrent ensuite.

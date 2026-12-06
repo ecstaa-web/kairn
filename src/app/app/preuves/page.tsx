@@ -6,6 +6,7 @@ import { getAssessmentView } from "@/features/audit/service";
 import { EvidenceVault } from "@/features/evidence/ui/evidence-vault";
 import { ALLOWED_TYPES } from "@/server/security/file-type";
 import { deleteEvidenceAction } from "./actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Preuves" };
 
@@ -19,7 +20,7 @@ export default async function EvidencePage() {
   return (
     <div className="mx-auto max-w-[1240px]">
       <header className="mb-8">
-        <h1 className="text-h1">Preuves.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.evidence}.</h1>
         <p className="text-lead mt-2">
           Le coffre où chaque mesure trouve sa justification, prête pour un contrôle, un client ou
           un assureur.

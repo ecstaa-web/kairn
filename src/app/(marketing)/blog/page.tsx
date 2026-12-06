@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FrenchOnlyNotice } from "@/i18n/french-only";
 import Link from "next/link";
 import { getPosts } from "@/content/markdown";
 
@@ -13,7 +14,12 @@ const fmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateSty
 export default function BlogPage() {
   const [first, ...rest] = getPosts();
   return (
-    <section className="container-k pt-36 pb-[var(--space-section)]" aria-labelledby="blog-title">
+    <section
+      lang="fr"
+      className="container-k pt-36 pb-[var(--space-section)]"
+      aria-labelledby="blog-title"
+    >
+      <FrenchOnlyNotice />
       <h1 id="blog-title" className="text-h1">
         Ressources
       </h1>

@@ -12,6 +12,7 @@ import {
   revokeInvitationAction,
   setSharingAction,
 } from "./actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Équipe" };
 
@@ -21,7 +22,7 @@ export default async function TeamPage() {
   return (
     <div className="mx-auto max-w-[1240px]">
       <header className="mb-8">
-        <h1 className="text-h1">Équipe.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.team}.</h1>
         <p className="text-lead mt-2">
           Les personnes qui font avancer la conformité de {ctx.org.name}.
         </p>

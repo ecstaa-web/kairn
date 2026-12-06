@@ -361,7 +361,7 @@ export function EvidenceVault({
               : "Aucune preuve dans ce filtre."}
           </Card>
         ) : (
-          <ul className="grid gap-3">
+          <ul className="grid grid-cols-1 gap-3">
             <AnimatePresence initial={false}>
               {shown.map((i) => {
                 const scan = SCAN[i.scanStatus];

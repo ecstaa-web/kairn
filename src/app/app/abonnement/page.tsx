@@ -7,6 +7,7 @@ import { planPricing } from "@/features/billing/pricing";
 import { billingConfigured } from "@/features/billing/stripe";
 import { BillingCenter } from "@/features/billing/ui/billing-center";
 import { openPortalAction, startCheckoutAction } from "./actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Abonnement" };
 
@@ -34,7 +35,7 @@ export default async function BillingPage({
   return (
     <div className="mx-auto max-w-[1240px]">
       <header className="mb-8">
-        <h1 className="text-h1">Abonnement.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.billing}.</h1>
         <p className="text-lead mt-2">Votre offre, vos factures et votre moyen de paiement.</p>
       </header>
       <BillingCenter

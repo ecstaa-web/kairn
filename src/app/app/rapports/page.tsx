@@ -6,6 +6,7 @@ import { listShareLinks } from "@/features/reports/share";
 import { ReportsCenter } from "@/features/reports/ui/reports-center";
 import { Disclaimer } from "@/design-system/components/disclaimer";
 import { createShareAction, generateReportAction, revokeShareAction } from "./actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Rapports" };
 
@@ -21,7 +22,7 @@ export default async function ReportsPage() {
   return (
     <div className="mx-auto max-w-[1240px]">
       <header className="mb-8">
-        <h1 className="text-h1">Rapports.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.reports}.</h1>
         <p className="text-lead mt-2">
           Une photographie datée de votre conformité, à transmettre à la direction, à un client ou à
           un assureur.

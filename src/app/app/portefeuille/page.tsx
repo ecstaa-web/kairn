@@ -7,6 +7,7 @@ import { getSectors } from "@/content/load";
 import { Card } from "@/design-system/components/card";
 import { Badge, StatusPill, healthFromScore } from "@/design-system/components/status";
 import { EmptyState } from "@/design-system/components/empty-state";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Portefeuille" };
 
@@ -45,7 +46,7 @@ export default async function PortfolioPage() {
   return (
     <div className="mx-auto grid max-w-[1240px] gap-8">
       <header>
-        <h1 className="text-h1">Portefeuille.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.portfolio}.</h1>
         <p className="text-lead mt-2 max-w-[62ch]">
           Vos clients, les plus fragiles en premier. Chaque alerte dit pourquoi elle apparaît.
         </p>

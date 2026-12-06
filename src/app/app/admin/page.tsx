@@ -4,6 +4,7 @@ import { getAdminMetrics } from "@/features/metrics/service";
 import { BarList, ColumnChart } from "@/features/metrics/ui/charts";
 import { Card } from "@/design-system/components/card";
 import { EmptyState } from "@/design-system/components/empty-state";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Pilotage" };
 
@@ -41,7 +42,7 @@ export default async function AdminPage() {
   return (
     <div className="mx-auto grid max-w-[1240px] gap-8">
       <header>
-        <h1 className="text-h1">Pilotage.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.metrics}.</h1>
         <p className="text-lead mt-2 max-w-[62ch]">
           Revenus récurrents, conversion et acquisition. Montants hors taxes ; les abonnements
           annuels sont lissés sur douze mois.

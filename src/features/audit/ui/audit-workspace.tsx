@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -185,7 +186,7 @@ export function AuditWorkspace(props: AuditWorkspaceProps) {
     <div className="mx-auto max-w-[1240px]">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-h1">Audit.</h1>
+          <h1 className="text-h1">{useT().app.nav.audit}.</h1>
           <p className="text-fg-muted mt-2 flex flex-wrap items-center gap-2 text-[0.9375rem]">
             <Badge>{props.statusLabel}</Badge>
             <span aria-live="polite">{status}</span>

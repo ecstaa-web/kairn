@@ -3,58 +3,44 @@ import Link from "next/link";
 import { Handshake, LineChart, Lock } from "lucide-react";
 import { Button } from "@/design-system/components/button";
 import { company } from "@/config/company";
+import { getPageTexts } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Prescripteurs · Kairn",
-  description:
-    "Experts-comptables, réseaux et conseils : recommandez Kairn à vos clients, suivez vos recommandations et vos commissions.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { p } = await getPageTexts();
+  return { title: p.prescribers.metaTitle, description: p.prescribers.metaDescription };
+}
 
-const POINTS = [
-  {
-    I: Handshake,
-    t: "Un lien, c'est tout",
-    d: "Votre lien de parrainage mène au diagnostic gratuit. Chaque entreprise qui le suit vous est attribuée, sans cookie ni traceur.",
-  },
-  {
-    I: LineChart,
-    t: "Des commissions claires",
-    d: "Un pourcentage de l'abonnement de chaque client recommandé, calculé chaque mois et exportable en CSV pour votre comptabilité.",
-  },
-  {
-    I: Lock,
-    t: "Le secret de vos clients",
-    d: "Vous ne voyez jamais leurs données de conformité, sauf s'ils vous y autorisent explicitement. Ce consentement est tracé et révocable.",
-  },
-];
+const ICONS = [Handshake, LineChart, Lock];
 
-export default function PrescribersPage() {
+export default async function PrescribersPage() {
+  const { p } = await getPageTexts();
+  const L = p.prescribers;
   return (
     <section className="container-k pt-36 pb-[var(--space-section)]" aria-labelledby="presc-title">
       <h1 id="presc-title" className="text-h1 max-w-[18ch]">
-        Vos clients vous demandent où ils en sont.
+        {L.title}
       </h1>
-      <p className="text-lead mt-6 max-w-[38rem]">
-        Recommandez Kairn : vos clients obtiennent un cap clair, vous gardez la relation et touchez
-        une commission récurrente.
-      </p>
+      <p className="text-lead mt-6 max-w-[38rem]">{L.lead}</p>
       <ul className="mt-16 grid gap-5 md:grid-cols-3">
-        {POINTS.map(({ I, t, d }) => (
-          <li key={t} className="bg-surface-1 shadow-1 rounded-[16px] p-7">
-            <I className="text-accent size-6" aria-hidden />
-            <h2 className="text-h3 mt-5">{t}</h2>
-            <p className="text-fg-muted mt-3 leading-relaxed">{d}</p>
-          </li>
-        ))}
+        {L.points.map(({ t, d }, i) => {
+          const I = ICONS[i] ?? Handshake;
+          return (
+            <li key={t} className="bg-surface-1 shadow-1 rounded-[16px] p-7">
+              <I className="text-accent size-6" aria-hidden />
+              <h2 className="text-h3 mt-5">{t}</h2>
+              <p className="text-fg-muted mt-3 leading-relaxed">{d}</p>
+            </li>
+          );
+        })}
       </ul>
       <div className="mt-16 flex flex-wrap items-center gap-4">
         <Button asChild size="lg">
           <a href={`mailto:${company.emails.contact}?subject=Devenir%20prescripteur%20Kairn`}>
-            Devenir prescripteur
+            {L.become}
           </a>
         </Button>
         <Button asChild size="lg" variant="ghost">
-          <Link href="/connexion">Espace prescripteur</Link>
+          <Link href="/connexion">{L.space}</Link>
         </Button>
       </div>
     </section>

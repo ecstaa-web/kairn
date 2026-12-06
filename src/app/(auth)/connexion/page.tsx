@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getT } from "@/i18n/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/features/auth/forms";
@@ -16,25 +17,21 @@ export default async function LoginPage({
   searchParams: Promise<{ suite?: string; reinitialise?: string }>;
 }) {
   const { suite, reinitialise } = await searchParams;
+  const A = (await getT()).auth;
   const session = await getSession();
   if (session && (mfaRequirement(session.user) === "none" || session.mfaVerifiedAt))
     redirect("/app");
   return (
     <>
-      <h1 className="text-h2">Bon retour.</h1>
-      <p className="text-fg-muted mt-3">Connectez-vous à votre espace Kairn.</p>
+      <h1 className="text-h2">{A.loginTitle}</h1>
+      <p className="text-fg-muted mt-3">{A.loginLead}</p>
       <div className="mt-10">
-        <LoginForm
-          next={suite}
-          notice={
-            reinitialise ? "Mot de passe modifié. Connectez-vous avec le nouveau." : undefined
-          }
-        />
+        <LoginForm next={suite} notice={reinitialise ? A.resetDone : undefined} />
       </div>
       <p className="text-fg-muted mt-8 text-[0.9375rem]">
-        Pas encore de compte ?{" "}
+        {A.noAccount}{" "}
         <Link href="/diagnostic" className="text-accent font-[560]">
-          Commencer par le diagnostic gratuit
+          {A.startDiag}
         </Link>
       </p>
       {env().DEMO_MODE ? <DemoAccounts accounts={DEMO_ACCOUNTS} password={DEMO_PASSWORD} /> : null}

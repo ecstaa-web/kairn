@@ -4,6 +4,7 @@ import { env } from "@/config/env";
 import { getTrustSettings } from "@/features/trust/service";
 import { TrustSettings } from "@/features/trust/ui/trust-settings";
 import { publishTrustAction, rotateTrustAction, saveTrustAction } from "./actions";
+import { getT } from "@/i18n/server";
 
 export const metadata: Metadata = { title: "Page de confiance" };
 
@@ -13,7 +14,7 @@ export default async function TrustSettingsPage() {
   return (
     <div className="mx-auto grid max-w-[1240px] gap-8">
       <header>
-        <h1 className="text-h1">Page de confiance.</h1>
+        <h1 className="text-h1">{(await getT()).app.nav.trust}.</h1>
         <p className="text-lead mt-2 max-w-[66ch]">
           Une page publique à envoyer à vos clients, donneurs d&apos;ordre ou assureurs. Vous
           choisissez précisément ce qu&apos;elle montre, et vous pouvez la retirer à tout moment.

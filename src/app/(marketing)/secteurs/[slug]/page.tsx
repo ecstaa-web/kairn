@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getSector, getSectors } from "@/content/load";
 import { Button } from "@/design-system/components/button";
 import { ScoreRing } from "@/design-system/components/score-ring";
-import { legalNotices } from "@/config/company";
+import { getPageTexts } from "@/i18n/server";
 
 export const dynamicParams = false;
 
@@ -17,14 +17,17 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const s = getSector((await params).slug);
+  const { locale } = await getPageTexts();
+  const s = getSector((await params).slug, locale);
   return s ? { title: `${s.name} · Kairn`, description: s.lead } : {};
 }
 
 export default async function SectorPage({ params }: { params: Promise<{ slug: string }> }) {
-  const sector = getSector((await params).slug);
+  const { locale, t, p } = await getPageTexts();
+  const L = p.sectors;
+  const sector = getSector((await params).slug, locale);
   if (!sector) notFound();
-  const others = getSectors().filter((s) => s.slug !== sector.slug);
+  const others = getSectors(locale).filter((s) => s.slug !== sector.slug);
   const { example: ex } = sector;
 
   return (
@@ -38,9 +41,9 @@ export default async function SectorPage({ params }: { params: Promise<{ slug: s
           className="absolute inset-x-0 top-0 -z-10 h-[90vh] bg-[radial-gradient(55%_45%_at_80%_20%,var(--glow),transparent_70%)] opacity-70"
         />
         <div className="container-k">
-          <nav aria-label="Fil d'Ariane" className="text-fg-muted text-[0.875rem]">
+          <nav aria-label={L.breadcrumb} className="text-fg-muted text-[0.875rem]">
             <Link href="/secteurs" className="hover:text-fg">
-              Secteurs
+              {L.crumb}
             </Link>{" "}
             <span aria-hidden>/</span> <span aria-current="page">{sector.name}</span>
           </nav>
@@ -53,10 +56,10 @@ export default async function SectorPage({ params }: { params: Promise<{ slug: s
           <p className="text-lead mt-8 max-w-[38rem]">{sector.lead}</p>
           <div className="mt-10 flex flex-wrap gap-4">
             <Button asChild size="lg" magnetic>
-              <Link href={`/diagnostic?secteur=${sector.slug}`}>Faire mon diagnostic gratuit</Link>
+              <Link href={`/diagnostic?secteur=${sector.slug}`}>{t.common.diagnosticCta}</Link>
             </Button>
             <Button asChild size="lg" variant="ghost">
-              <Link href="/offres">Voir les offres</Link>
+              <Link href="/offres">{L.seeOffers}</Link>
             </Button>
           </div>
         </div>
@@ -65,7 +68,7 @@ export default async function SectorPage({ params }: { params: Promise<{ slug: s
       <section className="py-[var(--space-section)]" aria-labelledby="stakes-title">
         <div className="container-k">
           <h2 id="stakes-title" className="text-h1 max-w-[16ch]">
-            Ce qui compte pour vous.
+            {L.stakes}
           </h2>
           <ol className="mt-14 grid gap-5 md:grid-cols-3">
             {sector.stakes.map((st, i) => (
@@ -86,27 +89,25 @@ export default async function SectorPage({ params }: { params: Promise<{ slug: s
           <div className="bg-surface-1 shadow-2 grid items-center gap-12 rounded-[28px] p-8 sm:p-12 lg:grid-cols-[1fr_auto_auto]">
             <div>
               <h2 id="example-title" className="text-h2">
-                {ex.company}, {ex.headcount} salariés : de {ex.before} à {ex.after} en {ex.weeks}{" "}
-                semaines.
+                {L.example(ex.company, ex.headcount, ex.before, ex.after, ex.weeks)}
               </h2>
               <p className="text-fg-muted mt-4 max-w-[30rem]">
-                Un cas type, construit pour illustrer la progression d&apos;une entreprise de ce
-                secteur avec Kairn. {legalNotices.fictionalData}
+                {L.exampleNote} {t.notices.fictionalData}
               </p>
             </div>
             <div className="text-center">
-              <ScoreRing score={ex.before} size={150} stroke={10} label="Score avant" />
-              <p className="text-fg-muted mt-2 text-[0.875rem]">Avant</p>
+              <ScoreRing score={ex.before} size={150} stroke={10} label={L.scoreBefore} />
+              <p className="text-fg-muted mt-2 text-[0.875rem]">{L.before}</p>
             </div>
             <div className="text-center">
-              <ScoreRing score={ex.after} size={150} stroke={10} label="Score après" />
-              <p className="text-fg-muted mt-2 text-[0.875rem]">Après {ex.weeks} semaines</p>
+              <ScoreRing score={ex.after} size={150} stroke={10} label={L.scoreAfter} />
+              <p className="text-fg-muted mt-2 text-[0.875rem]">{L.after(ex.weeks)}</p>
             </div>
           </div>
           {sector.testimonial ? (
             <figure className="mx-auto mt-20 max-w-[48rem] text-center">
               <blockquote className="text-[clamp(1.375rem,1.4vw+1rem,2rem)] leading-snug font-[560] tracking-[-0.02em]">
-                « {sector.testimonial.quote} »
+                {L.quote(sector.testimonial.quote)}
               </blockquote>
               <figcaption className="text-fg-muted mt-6">{sector.testimonial.author}</figcaption>
             </figure>
@@ -117,7 +118,7 @@ export default async function SectorPage({ params }: { params: Promise<{ slug: s
       <section className="pb-[var(--space-section)]" aria-labelledby="others-title">
         <div className="container-k">
           <h2 id="others-title" className="text-h3">
-            Autres secteurs
+            {L.others}
           </h2>
           <ul className="mt-6 flex flex-wrap gap-3">
             {others.map((o) => (
