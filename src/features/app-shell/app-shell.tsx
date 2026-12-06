@@ -31,6 +31,7 @@ import {
   Mail,
   ScrollText,
   UserCog,
+  BadgeCheck,
 } from "lucide-react";
 import { Logo } from "@/features/marketing/logo";
 import { Sheet, SheetContent, SheetTrigger } from "@/design-system/components/overlay";
@@ -55,6 +56,7 @@ const ICONS: Record<NavKey, typeof Gauge> = {
   templates: Mail,
   journal: ScrollText,
   users: UserCog,
+  trust: BadgeCheck,
 };
 
 export type ShellOrg = { id: string; name: string };

@@ -17,7 +17,8 @@ export type NavKey =
   | "referentials"
   | "templates"
   | "journal"
-  | "users";
+  | "users"
+  | "trust";
 
 export type NavItem = {
   key: NavKey;
@@ -35,6 +36,7 @@ export const NAV: readonly NavItem[] = [
   { key: "plan", href: "/app/plan", label: "Plan d'action", permission: "actions:read" },
   { key: "evidence", href: "/app/preuves", label: "Preuves", permission: "evidence:read" },
   { key: "reports", href: "/app/rapports", label: "Rapports", permission: "reports:read" },
+  { key: "trust", href: "/app/confiance", label: "Page de confiance", permission: "trust:manage" },
   { key: "team", href: "/app/equipe", label: "Équipe", permission: "members:read" },
   { key: "billing", href: "/app/abonnement", label: "Abonnement", permission: "billing:read" },
 ];

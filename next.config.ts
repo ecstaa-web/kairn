@@ -30,6 +30,11 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "private, no-store" },
         ],
       },
+      // Page de confiance : un retrait ou un changement d'adresse doit prendre effet immédiatement.
+      {
+        source: "/trust/:path*",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
       // Lien prescripteur : le code n'a pas à fuir vers la page suivante ni à être mis en cache.
       {
         source: "/p/:path*",

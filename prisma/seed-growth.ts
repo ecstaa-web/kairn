@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import { db } from "@/server/db";
+import { storage } from "@/server/storage";
 import { getPlans } from "@/content/load";
 import { planPricing, type BillingInterval } from "@/features/billing/pricing";
 import type { LeadStage } from "@/generated/prisma/enums";
@@ -133,6 +135,47 @@ export async function seedGrowthData() {
   }
 
   await seedLeads();
+  await seedTrustCenter();
+}
+
+/** Page de confiance publiée pour Mécanova (adresse stable pour la démonstration). */
+async function seedTrustCenter() {
+  const org = await db.organization.findUnique({ where: { siren: "732829320" } });
+  if (!org) return;
+  await seedDemoEvidence(org.id);
+  if (await db.trustCenter.findUnique({ where: { organizationId: org.id } })) return;
+  const evidences = await db.evidence.findMany({
+    where: { organizationId: org.id, scanStatus: "CLEAN", deletedAt: null },
+    orderBy: { createdAt: "asc" },
+    take: 3,
+  });
+  await db.trustCenter.create({
+    data: {
+      organizationId: org.id,
+      slug: "mecanova-industrie-demo",
+      published: true,
+      publishedAt: monthsAgo(1, 8),
+      headline:
+        "Mécanova pilote sa conformité et sa cybersécurité avec méthode, preuves à l'appui.",
+      showScore: true,
+      showDomains: true,
+      items: {
+        create: [
+          ...evidences.map((e, i) => ({ evidenceId: e.id, label: e.title, position: i })),
+          {
+            label: "Sauvegardes testées chaque trimestre",
+            description: "Restauration complète vérifiée sur un poste de test.",
+            position: 10,
+          },
+          {
+            label: "Contact sécurité dédié",
+            description: "Une adresse unique pour signaler un incident, réponse sous 24 h ouvrées.",
+            position: 11,
+          },
+        ],
+      },
+    },
+  });
 }
 
 const LEADS: {
@@ -367,5 +410,72 @@ async function seedLeads() {
     });
     for (const note of l.notes ?? [])
       await db.leadActivity.create({ data: { leadId: lead.id, kind: "note", note } });
+  }
+}
+
+/** PDF d'une page, texte seul : justificatif fictif pour la démonstration. */
+function demoPdf(text: string): Buffer {
+  const stream = `BT /F1 14 Tf 72 760 Td (${text.replace(/[()\\]/g, "")}) Tj ET`;
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  let out = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  objects.forEach((o, i) => {
+    offsets.push(out.length);
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const off of offsets) out += `${String(off).padStart(10, "0")} 00000 n \n`;
+  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(out, "latin1");
+}
+
+const DEMO_EVIDENCE = [
+  {
+    title: "Attestation d'activation de la double authentification",
+    fileName: "attestation-mfa-demo.pdf",
+    months: 12,
+  },
+  {
+    title: "Registre des traitements RGPD",
+    fileName: "registre-traitements-demo.pdf",
+    months: null,
+  },
+] as const;
+
+/** Deux justificatifs fictifs (PDF générés, analysés « sains ») pour Mécanova. */
+async function seedDemoEvidence(organizationId: string) {
+  const owner = await db.membership.findFirst({
+    where: { organizationId, role: "CLIENT_OWNER" },
+    select: { userId: true },
+  });
+  if (!owner) return;
+  for (const e of DEMO_EVIDENCE) {
+    if (await db.evidence.findFirst({ where: { organizationId, fileName: e.fileName } })) continue;
+    const bytes = demoPdf(`Document fictif de demonstration : ${e.fileName}`);
+    const storageKey = `org/${organizationId}/demo-${e.fileName}`;
+    await storage().put(storageKey, bytes, "application/pdf");
+    const validUntil = e.months ? new Date(Date.now() + e.months * 30 * 86_400_000) : null;
+    await db.evidence.create({
+      data: {
+        organizationId,
+        title: e.title,
+        fileName: e.fileName,
+        storageKey,
+        mimeType: "application/pdf",
+        sizeBytes: bytes.length,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+        scanStatus: "CLEAN",
+        validUntil,
+        uploadedById: owner.userId,
+        createdAt: monthsAgo(2, 12),
+      },
+    });
   }
 }

@@ -66,7 +66,7 @@ Statuts : ☐ à faire · ◐ en cours · ☑ fait (vérifié par exécution).
   `/app/portefeuille` (clients assignés, motifs de vigilance explicites, ouverture de l'espace client) et `/app/admin` (MRR/ARR, panier moyen, churn 30 j, MRR sur 12 mois, entonnoir 90 j, secteurs, prescripteurs). Tests API (5) et E2E.
 - ◐ **P2** Administration des référentiels (import/export, versionnage, publication), modèles d'emails, offres, utilisateurs, journal d'audit.
   Fait : référentiels (export JSON, import en brouillon validé, différences, publication sans effet rétroactif), modèles d'emails (variables contrôlées, aperçu, retour à l'original), comptes (déverrouillage, déconnexion de tous les appareils, aucun secret exposé), journal (filtre, pagination, vérification de la chaîne journalisée). Tests API (7) et E2E. **Offres** : restent dans `content/plans.yaml` (versionné, revu en PR, montants synchronisés avec Stripe) — pas d'écran d'édition, volontairement (D-039).
-- ☐ **P3** Trust Center publiable avec sélection fine, badge « Kairn Vérifié », révocable.
+- ☑ **P3** Trust Center publiable avec sélection fine, badge « Kairn Vérifié », révocable.
 - ☐ **P4** Palette Cmd/Ctrl+K, raccourcis affichés.
 - ☐ **P5** Résumé hebdomadaire (email + in-app), progression (niveaux, jalons, séries), sans dark pattern.
 - ☐ **P6** Comparaison anonymisée affichée seulement si cohorte ≥ 10.

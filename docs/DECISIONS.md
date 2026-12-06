@@ -291,3 +291,13 @@ n'affecte jamais un audit commencé (il pointe vers sa version). Les modèles n'
 L'administrateur ne voit ni empreinte de mot de passe ni secret TOTP ; il peut déverrouiller
 un compte ou fermer ses sessions, pas en prendre le contrôle. Chaque geste est journalisé, y
 compris la vérification de la chaîne d'audit.
+
+## D-040 — Page de confiance : contenu choisi, jamais de fichier, révocable
+
+La page `/trust/[slug]` n'affiche que ce que le dirigeant coche : le score, les domaines, les
+titres de preuves et des engagements rédigés. Les fichiers ne sont jamais téléchargeables
+publiquement. Une preuve qui expire ou qui est supprimée disparaît d'elle-même. Le badge
+« Kairn Vérifié » n'apparaît que si un consultant a validé l'audit ; sinon la page indique
+une « auto-évaluation ». Par défaut, la page n'est pas indexée par les moteurs de recherche.
+L'adresse combine le nom de l'entreprise et un suffixe aléatoire. On peut la changer, et
+l'ancienne cesse aussitôt de répondre. Le retrait de la page rend une erreur 404.

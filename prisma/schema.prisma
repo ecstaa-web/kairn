@@ -388,6 +388,8 @@ model TrustCenter {
   headline       String
   showScore      Boolean      @default(true)
   showDomains    Boolean      @default(true)
+  /// Indexation par les moteurs de recherche : refusée par défaut, activée explicitement.
+  indexable      Boolean      @default(false)
   publishedAt    DateTime?
   updatedAt      DateTime     @updatedAt
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
