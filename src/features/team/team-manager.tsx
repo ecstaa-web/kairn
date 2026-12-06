@@ -63,7 +63,7 @@ export function TeamManager({
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <Card className="p-0 sm:p-0">
         <h2 className="text-h3 px-6 pt-6">Membres</h2>
         <ul className="mt-4">

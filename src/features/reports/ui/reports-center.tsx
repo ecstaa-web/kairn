@@ -96,7 +96,7 @@ export function ReportsCenter({
           <h2 id="gen-title" className="text-h3">
             Générer un rapport
           </h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {(Object.keys(KIND) as Kind[]).map((k) => (
               <Card key={k} spotlight className="flex flex-col gap-4 p-6">
                 <div className="flex items-start gap-4">

@@ -56,7 +56,7 @@ export default async function SharedReportPage({ params }: { params: Promise<{ t
         </div>
       </header>
 
-      <section className="mt-12 grid items-center gap-10 md:grid-cols-[1fr_auto]">
+      <section className="mt-12 grid grid-cols-1 items-center gap-10 md:grid-cols-[1fr_auto]">
         <div>
           <p className="text-fg-subtle text-[0.875rem] font-[560] tracking-wide uppercase">
             {d.kind === "EXECUTIVE" ? "Synthèse direction" : "Rapport détaillé"} ·{" "}
@@ -82,7 +82,7 @@ export default async function SharedReportPage({ params }: { params: Promise<{ t
 
       <Domains data={d} />
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card className="p-6">
           <h2 className="text-h3">
             {d.kind === "EXECUTIVE" ? "Les cinq priorités" : "Plan d'action"}
@@ -163,7 +163,7 @@ function Domains({ data }: { data: ReportData }) {
   return (
     <section
       aria-label="Scores par domaine"
-      className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
     >
       {data.domains.map((dm) => {
         const h = healthFromScore(dm.score);

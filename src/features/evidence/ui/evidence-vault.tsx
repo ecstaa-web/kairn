@@ -200,7 +200,7 @@ export function EvidenceVault({
   const busy = phase.kind === "uploading" || phase.kind === "scanning";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
       {canUpload ? (
         <Card className="content-start self-start lg:sticky lg:top-10">
           <h2 className="text-h3">Déposer une preuve</h2>

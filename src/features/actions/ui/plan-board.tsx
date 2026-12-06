@@ -621,7 +621,7 @@ function KanbanView({
         },
       }}
     >
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         {columns.map((c) => (
           <Column key={c.key} status={c.key} label={c.label} items={c.items}>
             <SortableContext

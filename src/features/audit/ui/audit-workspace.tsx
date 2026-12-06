@@ -226,7 +226,7 @@ export function AuditWorkspace(props: AuditWorkspaceProps) {
         </div>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           {mode === "scenes" ? (
             <>
@@ -294,13 +294,15 @@ export function AuditWorkspace(props: AuditWorkspaceProps) {
                 </motion.section>
               </AnimatePresence>
 
-              <div className="mt-8 flex items-center justify-between gap-3">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
                 <Button
                   variant="ghost"
                   onClick={() => goScene(sceneIndex - 1)}
                   disabled={sceneIndex === 0}
                 >
-                  <ArrowLeft aria-hidden /> Scène précédente
+                  <ArrowLeft aria-hidden />
+                  <span className="sm:hidden">Précédente</span>
+                  <span className="hidden sm:inline">Scène précédente</span>
                 </Button>
                 <span className="text-fg-subtle tabular text-[0.8125rem]">
                   {sceneIndex + 1} / {scenes.length}
@@ -311,12 +313,16 @@ export function AuditWorkspace(props: AuditWorkspaceProps) {
                     magnetic={sceneDone}
                     onClick={() => goScene(sceneIndex + 1)}
                   >
-                    Scène suivante <ArrowRight aria-hidden />
+                    <span className="sm:hidden">Suivante</span>
+                    <span className="hidden sm:inline">Scène suivante</span>
+                    <ArrowRight aria-hidden />
                   </Button>
                 ) : (
                   <Button asChild variant={sceneDone ? "primary" : "secondary"}>
                     <Link href="/app/plan">
-                      Voir le plan d&apos;action <ArrowRight aria-hidden />
+                      <span className="sm:hidden">Plan d&apos;action</span>
+                      <span className="hidden sm:inline">Voir le plan d&apos;action</span>
+                      <ArrowRight aria-hidden />
                     </Link>
                   </Button>
                 )}

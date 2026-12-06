@@ -65,7 +65,7 @@ export default async function CockpitPage() {
         ) : null}
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Card className="relative overflow-hidden p-6 sm:p-8" spotlight>
           <div
             aria-hidden
@@ -122,7 +122,7 @@ export default async function CockpitPage() {
         </Card>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Card className="p-6 sm:p-8">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-h3">Les trois prochains gestes</h2>
@@ -198,7 +198,7 @@ export default async function CockpitPage() {
         </Card>
       </div>
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">
         <Card>
           <p className="text-fg-muted text-[0.875rem]">Audit complété</p>
           <p className="text-h2 mt-1">
