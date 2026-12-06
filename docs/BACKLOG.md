@@ -81,7 +81,7 @@ Statuts : ☐ à faire · ◐ en cours · ☑ fait (vérifié par exécution).
 
 ## Phase 8 — Livraison
 
-- ☐ **L1** README (installation < 10 min), DEPLOIEMENT, EXPLOITATION, RGPD.
+- ◐ **L1** README (installation < 10 min), DEPLOIEMENT, EXPLOITATION, RGPD.
 - ☐ **L2** `docker compose up` lance l'application avec la démo.
 
 ## Évolutions ultérieures (hors périmètre initial)
