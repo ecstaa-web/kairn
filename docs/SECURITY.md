@@ -93,3 +93,17 @@ Worker ↔ SMTP · visiteurs anonymes ↔ pages publiques (vitrine, diagnostic, 
   note est journalisé.
 - **Mode démo** : code TOTP affiché seulement pour le secret public de démo (D-036) ; la démo
   n'héberge que des données fictives (`.example`).
+
+## Pilotage et administration (phase 6)
+
+- Espaces plateforme contrôlés deux fois : page (`requirePlatform`, 404 sinon) et service
+  (`assertPlatform`) ; actions serveur via `platformCtxOrThrow` (2FA exigée). Consultant : son
+  portefeuille seulement (tests API et E2E) ; aucun accès au pilotage ni à l'administration.
+- Import de référentiel : 2 Mo, JSON validé par schéma Zod + unicité des identifiants, stocké en
+  brouillon ; export servi en pièce jointe `no-store`, réponse 404 hors droit.
+- Journal : filtres validés par liste blanche de caractères (pas d'injection), pagination par
+  identifiant ; la chaîne se vérifie depuis l'écran. Sur la base de développement locale, la
+  chaîne est rompue à l'entrée 15 (modification manuelle d'une phase précédente) : c'est
+  l'outil qui le détecte, comme prévu ; une base neuve (démo en ligne, CI) est intacte.
+- Comptes : aucune donnée secrète sélectionnée ; un administrateur ne peut pas fermer ses propres
+  sessions par erreur depuis cet écran.

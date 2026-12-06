@@ -30,6 +30,7 @@ import {
   Library,
   Mail,
   ScrollText,
+  UserCog,
 } from "lucide-react";
 import { Logo } from "@/features/marketing/logo";
 import { Sheet, SheetContent, SheetTrigger } from "@/design-system/components/overlay";
@@ -53,6 +54,7 @@ const ICONS: Record<NavKey, typeof Gauge> = {
   referentials: Library,
   templates: Mail,
   journal: ScrollText,
+  users: UserCog,
 };
 
 export type ShellOrg = { id: string; name: string };

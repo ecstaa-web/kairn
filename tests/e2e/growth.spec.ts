@@ -57,6 +57,19 @@ test("l'administrateur (2FA) pilote le CRM : colonnes, déplacement, fiche et re
     12,
   );
 
+  // Administration : référentiel en vigueur, modèles, comptes, journal vérifiable.
+  await page.goto("/app/admin/referentiels");
+  await expect(page.getByText("En vigueur")).toBeVisible();
+  await page.goto("/app/admin/modeles");
+  await expect(
+    page.getByRole("heading", { name: "Relance J+2 après le diagnostic" }),
+  ).toBeVisible();
+  await page.goto("/app/admin/utilisateurs?q=consultant");
+  await expect(page.getByText("consultant@kairn.example")).toBeVisible();
+  await page.goto("/app/admin/journal?action=auth.");
+  await page.getByRole("button", { name: "Vérifier l'intégrité" }).click();
+  await expect(page.getByText(/Chaîne (intacte|rompue)/)).toBeVisible();
+
   await page.goto("/app/crm");
   await expect(page.getByRole("heading", { name: "Prospects." })).toBeVisible();
   await expect(page.getByRole("region", { name: /^Nouveau, \d+ prospects?$/ })).toBeVisible();
@@ -96,9 +109,13 @@ test("le consultant voit son portefeuille, les clients fragiles d'abord, et ouvr
   await expect(page.getByRole("heading", { name: "Batisud Construction" })).toBeVisible();
   // Mécanova n'est pas dans son portefeuille.
   await expect(page.getByRole("heading", { name: /Mécanova/ })).toHaveCount(0);
-  // Le tableau de bord administrateur lui est fermé.
-  await page.goto("/app/admin");
-  await expect(page.getByRole("heading", { name: "Pilotage." })).toHaveCount(0);
+  // Le tableau de bord et l'administration lui sont fermés.
+  for (const path of ["/app/admin", "/app/admin/journal", "/app/admin/utilisateurs"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(
+      /Pilotage|Journal|Comptes/,
+    );
+  }
 
   await page.goto("/app/portefeuille");
   await page.getByRole("button", { name: "Ouvrir l'espace de ComptaPro Conseil" }).click();

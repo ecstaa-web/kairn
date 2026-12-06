@@ -280,3 +280,14 @@ Un client remonte en tête s'il cumule des motifs simples et affichés tels quel
 lecture seule, score < 50, au moins 3 actions en retard, action bloquée, preuve expirée, aucune
 activité (fil métier ou recalcul de score) depuis 30 jours. Pas de score de risque opaque : le
 consultant voit toujours pourquoi.
+
+## D-039 Administration : ce qui s'édite à l'écran, ce qui reste dans le dépôt
+
+S'éditent à l'écran : versions du socle (import JSON → brouillon → différences → publication),
+modèles d'emails, état des comptes. Restent dans le dépôt : offres et prix (`plans.yaml`), car un
+prix modifié doit l'être aussi côté Stripe et relu ; calendrier réglementaire. Publier un socle
+n'affecte jamais un audit commencé (il pointe vers sa version). Les modèles n'acceptent que
+`{{prenom}}` et `{{entreprise}}` : une variable inconnue est refusée plutôt qu'envoyée vide.
+L'administrateur ne voit ni empreinte de mot de passe ni secret TOTP ; il peut déverrouiller
+un compte ou fermer ses sessions, pas en prendre le contrôle. Chaque geste est journalisé, y
+compris la vérification de la chaîne d'audit.

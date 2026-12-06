@@ -16,7 +16,8 @@ export type NavKey =
   | "crm"
   | "referentials"
   | "templates"
-  | "journal";
+  | "journal"
+  | "users";
 
 export type NavItem = {
   key: NavKey;
@@ -55,4 +56,23 @@ export const PLATFORM_NAV: readonly NavItem[] = [
   },
   { key: "metrics", href: "/app/admin", label: "Pilotage", permission: "admin:metrics" },
   { key: "crm", href: "/app/crm", label: "Prospects", permission: "crm:manage" },
+  {
+    key: "referentials",
+    href: "/app/admin/referentiels",
+    label: "Référentiels",
+    permission: "admin:referentials",
+  },
+  {
+    key: "templates",
+    href: "/app/admin/modeles",
+    label: "Modèles d'emails",
+    permission: "admin:templates",
+  },
+  { key: "users", href: "/app/admin/utilisateurs", label: "Comptes", permission: "admin:users" },
+  {
+    key: "journal",
+    href: "/app/admin/journal",
+    label: "Journal d'audit",
+    permission: "admin:audit",
+  },
 ];
