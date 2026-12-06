@@ -1,4 +1,10 @@
-import { actionPriority, computeScores, estimateGain, type AnswerValue, type ScoringConfig } from "@/features/scoring/engine";
+import {
+  actionPriority,
+  computeScores,
+  estimateGain,
+  type AnswerValue,
+  type ScoringConfig,
+} from "@/features/scoring/engine";
 
 export type DiagnosticQuestionDef = {
   id: string;
@@ -39,6 +45,8 @@ export function evaluateDiagnostic(
   return {
     global: scores.global ?? 0,
     domains: Object.entries(scores.domains).map(([key, d]) => ({ key, score: d.score })),
-    actions: candidates.slice(0, 3).map(({ q, gain }) => ({ questionId: q.id, text: q.action, domain: q.domain, gain })),
+    actions: candidates
+      .slice(0, 3)
+      .map(({ q, gain }) => ({ questionId: q.id, text: q.action, domain: q.domain, gain })),
   };
 }

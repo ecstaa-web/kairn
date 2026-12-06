@@ -5,7 +5,13 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import { Color, MathUtils, type Group } from "three";
 
-type StoneDef = { y: number; scale: [number, number, number]; rot: number; tint: string; x: number };
+type StoneDef = {
+  y: number;
+  scale: [number, number, number];
+  rot: number;
+  tint: string;
+  x: number;
+};
 
 function useStones(accent: string): StoneDef[] {
   return useMemo(
@@ -20,7 +26,15 @@ function useStones(accent: string): StoneDef[] {
   );
 }
 
-function Stone({ def, index, progress }: { def: StoneDef; index: number; progress: RefObject<number> }) {
+function Stone({
+  def,
+  index,
+  progress,
+}: {
+  def: StoneDef;
+  index: number;
+  progress: RefObject<number>;
+}) {
   const ref = useRef<Group>(null);
   const base = useMemo(() => new Color(def.tint), [def.tint]);
   useFrame((state) => {
@@ -30,7 +44,11 @@ function Stone({ def, index, progress }: { def: StoneDef; index: number; progres
     const p = progress.current ?? 0;
     // Au défilement, les pierres s'écartent légèrement : on « ouvre » le cairn pour montrer ses couches.
     const spread = p * index * 0.32;
-    g.position.y = MathUtils.lerp(g.position.y, def.y + spread + Math.sin(t * 0.8 + index) * 0.025, 0.08);
+    g.position.y = MathUtils.lerp(
+      g.position.y,
+      def.y + spread + Math.sin(t * 0.8 + index) * 0.025,
+      0.08,
+    );
     g.rotation.y = def.rot + t * 0.06 * (index % 2 ? -1 : 1) + p * (index - 2) * 0.4;
   });
   return (
@@ -65,7 +83,15 @@ function Rig({ children }: { children: React.ReactNode }) {
   return <group ref={ref}>{children}</group>;
 }
 
-export default function CairnScene({ progress, onReady, accent = "#7b7bff" }: { progress: RefObject<number>; onReady: () => void; accent?: string }) {
+export default function CairnScene({
+  progress,
+  onReady,
+  accent = "#7b7bff",
+}: {
+  progress: RefObject<number>;
+  onReady: () => void;
+  accent?: string;
+}) {
   const stones = useStones(accent);
   const wrap = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
@@ -73,7 +99,9 @@ export default function CairnScene({ progress, onReady, accent = "#7b7bff" }: { 
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(Boolean(e?.isIntersecting)), { rootMargin: "100px" });
+    const io = new IntersectionObserver(([e]) => setVisible(Boolean(e?.isIntersecting)), {
+      rootMargin: "100px",
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -95,9 +123,27 @@ export default function CairnScene({ progress, onReady, accent = "#7b7bff" }: { 
           ))}
         </Rig>
         <Environment resolution={256}>
-          <Lightformer form="rect" intensity={3} position={[0, 4, -2]} scale={[10, 2, 1]} color="#ffffff" />
-          <Lightformer form="rect" intensity={2.4} position={[-4, 1, 2]} scale={[2, 6, 1]} color={accent} />
-          <Lightformer form="ring" intensity={1.6} position={[4, -1, 3]} scale={3} color="#b9c2ff" />
+          <Lightformer
+            form="rect"
+            intensity={3}
+            position={[0, 4, -2]}
+            scale={[10, 2, 1]}
+            color="#ffffff"
+          />
+          <Lightformer
+            form="rect"
+            intensity={2.4}
+            position={[-4, 1, 2]}
+            scale={[2, 6, 1]}
+            color={accent}
+          />
+          <Lightformer
+            form="ring"
+            intensity={1.6}
+            position={[4, -1, 3]}
+            scale={3}
+            color="#b9c2ff"
+          />
         </Environment>
       </Canvas>
     </div>

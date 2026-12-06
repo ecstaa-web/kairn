@@ -31,15 +31,43 @@ export function ScoreScene() {
   return (
     <section ref={ref} aria-labelledby="score-title" className="py-[var(--space-section)]">
       <div className="container-k grid items-center gap-14 lg:grid-cols-2">
-        <div className="relative mx-auto aspect-square w-full max-w-[460px]" role="img" aria-label={`Exemple de score global : ${TARGET} sur 100`}>
-          <div aria-hidden className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)]" />
+        <div
+          className="relative mx-auto aspect-square w-full max-w-[460px]"
+          role="img"
+          aria-label={`Exemple de score global : ${TARGET} sur 100`}
+        >
+          <div
+            aria-hidden
+            className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)]"
+          />
           <svg viewBox="0 0 400 400" className="relative size-full -rotate-90" aria-hidden>
-            <circle cx="200" cy="200" r={R} fill="none" stroke="var(--surface-3)" strokeWidth="18" />
-            <circle ref={arc} cx="200" cy="200" r={R} fill="none" stroke="var(--accent)" strokeWidth="18" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={reduced ? C * (1 - TARGET / 100) : C} />
+            <circle
+              cx="200"
+              cy="200"
+              r={R}
+              fill="none"
+              stroke="var(--surface-3)"
+              strokeWidth="18"
+            />
+            <circle
+              ref={arc}
+              cx="200"
+              cy="200"
+              r={R}
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="18"
+              strokeLinecap="round"
+              strokeDasharray={C}
+              strokeDashoffset={reduced ? C * (1 - TARGET / 100) : C}
+            />
           </svg>
           <div className="absolute inset-0 grid place-items-center text-center" aria-hidden>
             <div>
-              <span ref={num} className="block text-[clamp(5rem,14vw,9rem)] font-[680] leading-none tracking-[-0.06em] [font-stretch:115%]">
+              <span
+                ref={num}
+                className="block text-[clamp(5rem,14vw,9rem)] leading-none font-[680] tracking-[-0.06em] [font-stretch:115%]"
+              >
                 {reduced ? TARGET : 0}
               </span>
               <span className="text-fg-muted text-[1rem]">sur 100</span>
@@ -47,12 +75,17 @@ export function ScoreScene() {
           </div>
         </div>
         <div>
-          <h2 id="score-title" className="text-h1 max-w-[14ch]">Un score que tout le monde comprend.</h2>
+          <h2 id="score-title" className="text-h1 max-w-[14ch]">
+            Un score que tout le monde comprend.
+          </h2>
           <p className="text-lead mt-6 max-w-[34rem]">
-            Un chiffre de 0 à 100, décomposé en quatre domaines. Votre comité de direction le lit en dix secondes ; votre consultant sait exactement quoi faire ensuite.
+            Un chiffre de 0 à 100, décomposé en quatre domaines. Votre comité de direction le lit en
+            dix secondes ; votre consultant sait exactement quoi faire ensuite.
           </p>
           <DomainCairn domains={DOMAINS} className="mt-10 max-w-[520px]" />
-          <p className="text-fg-subtle mt-4 text-[0.8125rem]">Exemple illustratif, données fictives.</p>
+          <p className="text-fg-subtle mt-4 text-[0.8125rem]">
+            Exemple illustratif, données fictives.
+          </p>
         </div>
       </div>
     </section>

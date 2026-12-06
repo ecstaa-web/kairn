@@ -41,7 +41,11 @@ export function Counter({
   // pas encore visible, il repart de « from » avant le premier affichage, puis s'anime à l'arrivée.
   const primed = useRef(false);
   // Vrai si le composant est né de l'hydratation (HTML serveur déjà affiché), faux s'il est monté côté client.
-  const hydrating = useSyncExternalStore(noopSubscribe, () => false, () => true);
+  const hydrating = useSyncExternalStore(
+    noopSubscribe,
+    () => false,
+    () => true,
+  );
   const bornFromServer = useRef(hydrating);
   useIsoLayoutEffect(() => {
     const el = ref.current;

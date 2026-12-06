@@ -5,10 +5,15 @@ import { DiagnosticFlow } from "@/features/diagnostic/diagnostic-flow";
 
 export const metadata: Metadata = {
   title: "Diagnostic gratuit · Kairn",
-  description: "10 questions, 3 minutes : votre score de conformité et vos trois actions prioritaires.",
+  description:
+    "10 questions, 3 minutes : votre score de conformité et vos trois actions prioritaires.",
 };
 
-export default async function DiagnosticPage({ searchParams }: { searchParams: Promise<{ secteur?: string; ref?: string }> }) {
+export default async function DiagnosticPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ secteur?: string; ref?: string }>;
+}) {
   const { secteur, ref } = await searchParams;
   const prescriberCode = ref && /^[A-Z0-9]{4,16}$/.test(ref) ? ref : undefined;
   const sector = secteur && getSector(secteur) ? secteur : undefined;
@@ -17,7 +22,9 @@ export default async function DiagnosticPage({ searchParams }: { searchParams: P
   return (
     <DiagnosticFlow
       questions={questions.map(({ id, domain, text, help }) => ({ id, domain, text, help }))}
-      domainLabels={Object.fromEntries(Object.entries(scoring.domains).map(([k, v]) => [k, v.label]))}
+      domainLabels={Object.fromEntries(
+        Object.entries(scoring.domains).map(([k, v]) => [k, v.label]),
+      )}
       levels={scoring.levels.map(({ label, min }) => ({ label, min }))}
       consentTexts={{ report: CONSENTS.diagnosticReport.text, marketing: CONSENTS.marketing.text }}
       sector={sector}

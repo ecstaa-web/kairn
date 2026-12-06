@@ -1,9 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { computeScores, estimateGain, actionPriority, DEFAULT_SCORING, type ScoringQuestion } from "@/features/scoring/engine";
+import {
+  computeScores,
+  estimateGain,
+  actionPriority,
+  DEFAULT_SCORING,
+  type ScoringQuestion,
+} from "@/features/scoring/engine";
 
-const q = (id: string, domain: string, weight = 1, criticality: 1 | 2 | 3 = 1): ScoringQuestion => ({ id, domain, weight, criticality });
+const q = (
+  id: string,
+  domain: string,
+  weight = 1,
+  criticality: 1 | 2 | 3 = 1,
+): ScoringQuestion => ({ id, domain, weight, criticality });
 
-const QS = [q("a1", "cyber", 1, 3), q("a2", "cyber", 1, 1), q("b1", "gdpr", 2, 2), q("b2", "gdpr", 1, 1)];
+const QS = [
+  q("a1", "cyber", 1, 3),
+  q("a2", "cyber", 1, 1),
+  q("b1", "gdpr", 2, 2),
+  q("b2", "gdpr", 1, 1),
+];
 
 describe("computeScores", () => {
   it("donne 100 quand tout est conforme", () => {
@@ -51,8 +67,14 @@ describe("computeScores", () => {
   });
 
   it("plafonne un domaine si une question critique est à « non »", () => {
-    const qs = [q("crit", "cyber", 1, 3), ...Array.from({ length: 10 }, (_, i) => q(`o${i}`, "cyber", 1, 1))];
-    const answers = Object.fromEntries([["crit", "no"], ...Array.from({ length: 10 }, (_, i) => [`o${i}`, "yes"])]);
+    const qs = [
+      q("crit", "cyber", 1, 3),
+      ...Array.from({ length: 10 }, (_, i) => q(`o${i}`, "cyber", 1, 1)),
+    ];
+    const answers = Object.fromEntries([
+      ["crit", "no"],
+      ...Array.from({ length: 10 }, (_, i) => [`o${i}`, "yes"]),
+    ]);
     const r = computeScores(qs, answers);
     expect(r.domains.cyber?.score).toBe(DEFAULT_SCORING.criticalCap);
     expect(r.domains.cyber?.criticalFailures).toBe(1);
@@ -64,7 +86,11 @@ describe("computeScores", () => {
   });
 
   it("applique les poids de domaines au score global", () => {
-    const r = computeScores(QS, { a1: "yes", a2: "yes", b1: "no", b2: "no" }, { ...DEFAULT_SCORING, domainWeights: { cyber: 3, gdpr: 1 } });
+    const r = computeScores(
+      QS,
+      { a1: "yes", a2: "yes", b1: "no", b2: "no" },
+      { ...DEFAULT_SCORING, domainWeights: { cyber: 3, gdpr: 1 } },
+    );
     expect(r.global).toBe(75);
   });
 
@@ -87,7 +113,9 @@ describe("estimateGain / actionPriority", () => {
     expect(estimateGain(QS, answers, "a2")).toBe(0);
   });
   it("priorise criticité × gain / effort", () => {
-    expect(actionPriority({ criticality: 3, gain: 10, effort: 1 })).toBeGreaterThan(actionPriority({ criticality: 1, gain: 10, effort: 3 }));
+    expect(actionPriority({ criticality: 3, gain: 10, effort: 1 })).toBeGreaterThan(
+      actionPriority({ criticality: 1, gain: 10, effort: 3 }),
+    );
     expect(actionPriority({ criticality: 2, gain: 0, effort: 1 })).toBe(0);
   });
 });

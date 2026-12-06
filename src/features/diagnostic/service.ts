@@ -17,7 +17,11 @@ const answerValue = z.enum(["yes", "partial", "no", "unknown"]);
 
 export const diagnosticInput = z.object({
   answers: z.record(z.string().max(64), answerValue),
-  sector: z.string().max(40).regex(/^[a-z0-9-]*$/).optional(),
+  sector: z
+    .string()
+    .max(40)
+    .regex(/^[a-z0-9-]*$/)
+    .optional(),
   headcount: z.number().int().min(1).max(10_000).optional(),
 });
 
@@ -27,7 +31,10 @@ export const reportRequestInput = z.object({
   company: z.string().trim().max(120).optional(),
   consent: z.literal(true, "Votre accord est nécessaire pour recevoir le résultat."),
   marketing: z.boolean().default(false),
-  prescriberCode: z.string().regex(/^[A-Z0-9]{4,16}$/).optional(),
+  prescriberCode: z
+    .string()
+    .regex(/^[A-Z0-9]{4,16}$/)
+    .optional(),
 });
 
 export type ServiceError = { ok: false; error: "invalid" | "rate_limited" | "not_found" };
@@ -49,14 +56,24 @@ export async function submitDiagnostic(
   const { questions } = getDiagnostic();
   const ids = new Set(questions.map((q) => q.id));
   const keys = Object.keys(parsed.data.answers);
-  if (keys.length !== questions.length || !keys.every((k) => ids.has(k))) return { ok: false, error: "invalid" };
+  if (keys.length !== questions.length || !keys.every((k) => ids.has(k)))
+    return { ok: false, error: "invalid" };
 
-  const rl = await rateLimit(`diagnostic:${ipHash ?? "unknown"}`, LIMITS.diagnostic.limit, LIMITS.diagnostic.windowMs);
+  const rl = await rateLimit(
+    `diagnostic:${ipHash ?? "unknown"}`,
+    LIMITS.diagnostic.limit,
+    LIMITS.diagnostic.windowMs,
+  );
   if (!rl.allowed) return { ok: false, error: "rate_limited" };
 
   const result = evaluateDiagnostic(questions, parsed.data.answers, getScoringConfig());
   const row = await db.publicDiagnostic.create({
-    data: { answers: parsed.data.answers, score: result.global, sector: parsed.data.sector || null, headcount: parsed.data.headcount ?? null },
+    data: {
+      answers: parsed.data.answers,
+      score: result.global,
+      sector: parsed.data.sector || null,
+      headcount: parsed.data.headcount ?? null,
+    },
   });
   return { ok: true, token: diagnosticToken(row.id), result };
 }
@@ -68,7 +85,9 @@ export async function submitDiagnostic(
 export async function requestDiagnosticReport(
   raw: unknown,
   ipHash: string | null,
-): Promise<{ ok: true } | ServiceError | { ok: false; error: "validation"; fields: Record<string, string> }> {
+): Promise<
+  { ok: true } | ServiceError | { ok: false; error: "validation"; fields: Record<string, string> }
+> {
   const parsed = reportRequestInput.safeParse(raw);
   if (!parsed.success) {
     const fields: Record<string, string> = {};
@@ -79,14 +98,20 @@ export async function requestDiagnosticReport(
   const id = readDiagnosticToken(input.token);
   if (!id) return { ok: false, error: "not_found" };
 
-  const rl = await rateLimit(`diagnostic-email:${ipHash ?? "unknown"}`, 10, LIMITS.diagnostic.windowMs);
+  const rl = await rateLimit(
+    `diagnostic-email:${ipHash ?? "unknown"}`,
+    10,
+    LIMITS.diagnostic.windowMs,
+  );
   if (!rl.allowed) return { ok: false, error: "rate_limited" };
 
   const diag = await db.publicDiagnostic.findUnique({ where: { id } });
   if (!diag) return { ok: false, error: "not_found" };
   const email = input.email.trim().toLowerCase();
 
-  const prescriber = input.prescriberCode ? await db.prescriber.findUnique({ where: { code: input.prescriberCode } }) : null;
+  const prescriber = input.prescriberCode
+    ? await db.prescriber.findUnique({ where: { code: input.prescriberCode } })
+    : null;
 
   const lead = await db.$transaction(async (tx) => {
     const existing = await tx.lead.findUnique({ where: { email } });
@@ -114,23 +139,56 @@ export async function requestDiagnosticReport(
         });
     if (input.marketing) await tx.emailSuppression.deleteMany({ where: { email } });
     await tx.publicDiagnostic.update({ where: { id }, data: { leadId: lead.id } });
-    await tx.leadActivity.create({ data: { leadId: lead.id, kind: "diagnostic", note: `Score ${diag.score}/100` } });
+    await tx.leadActivity.create({
+      data: { leadId: lead.id, kind: "diagnostic", note: `Score ${diag.score}/100` },
+    });
     await tx.consent.create({
-      data: { email, purpose: CONSENTS.diagnosticReport.purpose, version: CONSENTS.diagnosticReport.version, granted: true, source: "diagnostic", ipHash },
+      data: {
+        email,
+        purpose: CONSENTS.diagnosticReport.purpose,
+        version: CONSENTS.diagnosticReport.version,
+        granted: true,
+        source: "diagnostic",
+        ipHash,
+      },
     });
     if (input.marketing)
       await tx.consent.create({
-        data: { email, purpose: CONSENTS.marketing.purpose, version: CONSENTS.marketing.version, granted: true, source: "diagnostic", ipHash },
+        data: {
+          email,
+          purpose: CONSENTS.marketing.purpose,
+          version: CONSENTS.marketing.version,
+          granted: true,
+          source: "diagnostic",
+          ipHash,
+        },
       });
     if (prescriber && !existing?.prescriberCode)
-      await tx.referral.create({ data: { prescriberId: prescriber.id, leadEmail: email, status: "CLICKED" } });
-    await audit({ action: "lead.diagnostic", targetType: "Lead", targetId: lead.id, ipHash, metadata: { marketing: input.marketing, prescriber: prescriber?.code ?? null } }, tx);
+      await tx.referral.create({
+        data: { prescriberId: prescriber.id, leadEmail: email, status: "CLICKED" },
+      });
+    await audit(
+      {
+        action: "lead.diagnostic",
+        targetType: "Lead",
+        targetId: lead.id,
+        ipHash,
+        metadata: { marketing: input.marketing, prescriber: prescriber?.code ?? null },
+      },
+      tx,
+    );
     return lead;
   });
 
   const { questions } = getDiagnostic();
-  const result = evaluateDiagnostic(questions, diag.answers as Record<string, "yes" | "partial" | "no" | "unknown">, getScoringConfig());
-  const domainLabels = Object.fromEntries(Object.entries(getScoringFile().domains).map(([k, v]) => [k, v.label]));
+  const result = evaluateDiagnostic(
+    questions,
+    diag.answers as Record<string, "yes" | "partial" | "no" | "unknown">,
+    getScoringConfig(),
+  );
+  const domainLabels = Object.fromEntries(
+    Object.entries(getScoringFile().domains).map(([k, v]) => [k, v.label]),
+  );
   const { html, text } = await renderEmail(
     DiagnosticResultEmail({
       result,
@@ -139,6 +197,11 @@ export async function requestDiagnosticReport(
       unsubscribeUrl: lead.marketingOptIn ? unsubscribeUrl(email) : undefined,
     }),
   );
-  await enqueue(QUEUES.email, { to: email, subject: `Votre score de conformité : ${result.global}/100`, html, text });
+  await enqueue(QUEUES.email, {
+    to: email,
+    subject: `Votre score de conformité : ${result.global}/100`,
+    html,
+    text,
+  });
   return { ok: true };
 }

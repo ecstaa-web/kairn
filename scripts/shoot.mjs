@@ -1,6 +1,13 @@
 // Captures d'écran : node scripts/shoot.mjs <chemin> <sortie> [largeur] [theme] [motion] [fullPage]
 import { chromium } from "playwright";
-const [path = "/", out = "shot.png", width = "1440", theme = "dark", motion = "auto", full = "true"] = process.argv.slice(2);
+const [
+  path = "/",
+  out = "shot.png",
+  width = "1440",
+  theme = "dark",
+  motion = "auto",
+  full = "true",
+] = process.argv.slice(2);
 const browser = await chromium.launch();
 const ctx = await browser.newContext({
   viewport: { width: Number(width), height: Number(width) < 500 ? 844 : 900 },

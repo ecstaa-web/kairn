@@ -12,7 +12,12 @@
 export type AnswerValue = "yes" | "partial" | "no" | "unknown" | "na";
 export type Criticality = 1 | 2 | 3;
 
-export type ScoringQuestion = { id: string; domain: string; weight: number; criticality: Criticality };
+export type ScoringQuestion = {
+  id: string;
+  domain: string;
+  weight: number;
+  criticality: Criticality;
+};
 
 export type ScoringConfig = {
   answerValues: Record<Exclude<AnswerValue, "na">, number>;
@@ -29,8 +34,18 @@ export const DEFAULT_SCORING: ScoringConfig = {
   criticalCap: 60,
 };
 
-export type DomainResult = { score: number | null; answered: number; applicable: number; total: number; criticalFailures: number };
-export type ScoreResult = { global: number | null; domains: Record<string, DomainResult>; completion: number };
+export type DomainResult = {
+  score: number | null;
+  answered: number;
+  applicable: number;
+  total: number;
+  criticalFailures: number;
+};
+export type ScoreResult = {
+  global: number | null;
+  domains: Record<string, DomainResult>;
+  completion: number;
+};
 
 const clampRound = (n: number) => Math.round(Math.max(0, Math.min(100, n)));
 
@@ -43,11 +58,21 @@ export function computeScores(
   answers: Readonly<Record<string, AnswerValue | undefined>>,
   config: ScoringConfig = DEFAULT_SCORING,
 ): ScoreResult {
-  const acc = new Map<string, { num: number; den: number; answered: number; applicable: number; total: number; crit: number }>();
+  const acc = new Map<
+    string,
+    { num: number; den: number; answered: number; applicable: number; total: number; crit: number }
+  >();
   let answeredTotal = 0;
 
   for (const q of questions) {
-    const d = acc.get(q.domain) ?? { num: 0, den: 0, answered: 0, applicable: 0, total: 0, crit: 0 };
+    const d = acc.get(q.domain) ?? {
+      num: 0,
+      den: 0,
+      answered: 0,
+      applicable: 0,
+      total: 0,
+      crit: 0,
+    };
     acc.set(q.domain, d);
     d.total += 1;
     const a = answers[q.id];
@@ -72,7 +97,13 @@ export function computeScores(
   for (const [key, d] of acc) {
     let score: number | null = d.den > 0 ? clampRound((100 * d.num) / d.den) : null;
     if (score !== null && d.crit > 0) score = Math.min(score, config.criticalCap);
-    domains[key] = { score, answered: d.answered, applicable: d.applicable, total: d.total, criticalFailures: d.crit };
+    domains[key] = {
+      score,
+      answered: d.answered,
+      applicable: d.applicable,
+      total: d.total,
+      criticalFailures: d.crit,
+    };
     if (score !== null) {
       const dw = config.domainWeights[key] ?? 1;
       gNum += dw * score;
@@ -100,6 +131,14 @@ export function estimateGain(
 }
 
 /** Priorité d'une action : criticité × gain / effort (effort 1 = rapide, 3 = lourd). */
-export function actionPriority({ criticality, gain, effort }: { criticality: number; gain: number; effort: number }): number {
+export function actionPriority({
+  criticality,
+  gain,
+  effort,
+}: {
+  criticality: number;
+  gain: number;
+  effort: number;
+}): number {
   return (criticality * gain) / Math.max(1, effort);
 }

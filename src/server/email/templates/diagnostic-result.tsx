@@ -14,13 +14,20 @@ export function DiagnosticResultEmail({
   unsubscribeUrl?: string;
 }) {
   return (
-    <EmailLayout preview={`Votre score de conformité : ${result.global} sur 100`} unsubscribeUrl={unsubscribeUrl}>
+    <EmailLayout
+      preview={`Votre score de conformité : ${result.global} sur 100`}
+      unsubscribeUrl={unsubscribeUrl}
+    >
       <Text style={emailStyles.h1}>Votre score : {result.global} sur 100</Text>
-      <Text style={emailStyles.p}>Merci d&apos;avoir fait le diagnostic Kairn. Voici le détail par domaine et vos trois actions prioritaires.</Text>
+      <Text style={emailStyles.p}>
+        Merci d&apos;avoir fait le diagnostic Kairn. Voici le détail par domaine et vos trois
+        actions prioritaires.
+      </Text>
       <Section style={{ margin: "8px 0 18px" }}>
         {result.domains.map((d) => (
           <Text key={d.key} style={{ ...emailStyles.p, margin: "0 0 6px" }}>
-            {domainLabels[d.key] ?? d.key} : <strong>{d.score === null ? "non évalué" : `${d.score} / 100`}</strong>
+            {domainLabels[d.key] ?? d.key} :{" "}
+            <strong>{d.score === null ? "non évalué" : `${d.score} / 100`}</strong>
           </Text>
         ))}
       </Section>
@@ -36,7 +43,8 @@ export function DiagnosticResultEmail({
         </Button>
       </Section>
       <Text style={{ ...emailStyles.p, fontSize: 13, color: "#5F6576" }}>
-        Ce diagnostic rapide est indicatif. Les contenus réglementaires sont des brouillons à valider par un professionnel.
+        Ce diagnostic rapide est indicatif. Les contenus réglementaires sont des brouillons à
+        valider par un professionnel.
       </Text>
     </EmailLayout>
   );

@@ -14,11 +14,17 @@ export function AmbientCursor() {
   useEffect(() => {
     const el = ref.current;
     if (!el || reduced || !matchMedia("(pointer: fine)").matches) return;
-    let x = -100, y = -100, tx = -100, ty = -100, raf = 0;
+    let x = -100,
+      y = -100,
+      tx = -100,
+      ty = -100,
+      raf = 0;
     const move = (e: PointerEvent) => {
       tx = e.clientX;
       ty = e.clientY;
-      const interactive = (e.target as Element | null)?.closest("a, button, [role=button], input, select, textarea");
+      const interactive = (e.target as Element | null)?.closest(
+        "a, button, [role=button], input, select, textarea",
+      );
       el.dataset.active = interactive ? "true" : "false";
       el.style.opacity = "1";
     };
@@ -44,7 +50,7 @@ export function AmbientCursor() {
       ref={ref}
       aria-hidden
       data-active="false"
-      className="pointer-events-none fixed left-0 top-0 z-[90] size-8 rounded-full opacity-0 mix-blend-difference shadow-[inset_0_0_0_1px_rgb(255_255_255/0.55)] transition-[width,height,opacity,background-color] duration-200 data-[active=true]:size-12 data-[active=true]:bg-white/10 max-md:hidden"
+      className="pointer-events-none fixed top-0 left-0 z-[90] size-8 rounded-full opacity-0 mix-blend-difference shadow-[inset_0_0_0_1px_rgb(255_255_255/0.55)] transition-[width,height,opacity,background-color] duration-200 data-[active=true]:size-12 data-[active=true]:bg-white/10 max-md:hidden"
     />
   );
 }

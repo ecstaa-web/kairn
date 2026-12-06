@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 
-test("diagnostic gratuit : 10 questions → score → 3 actions → email consenti", async ({ page, context, baseURL }) => {
+test("diagnostic gratuit : 10 questions → score → 3 actions → email consenti", async ({
+  page,
+  context,
+  baseURL,
+}) => {
   await context.addCookies([{ name: "kairn_motion", value: "reduced", url: baseURL! }]);
   await page.goto("/diagnostic?secteur=btp");
   const choices = ["Oui", "En partie", "Non", "Je ne sais pas"];
@@ -30,5 +34,8 @@ test("diagnostic : retour à la question précédente", async ({ page }) => {
   await expect(page.getByText("2 / 10")).toBeVisible();
   await page.getByRole("button", { name: "Précédente" }).click();
   await expect(page.getByText("1 / 10")).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Oui", exact: true })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: "Oui", exact: true })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
 });

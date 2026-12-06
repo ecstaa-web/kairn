@@ -30,9 +30,12 @@ export function Product() {
   return (
     <section aria-labelledby="product-title" className="py-[var(--space-section)]">
       <div className="container-wide">
-        <h2 id="product-title" className="text-h1 max-w-[18ch]">Un cockpit, pas un classeur.</h2>
+        <h2 id="product-title" className="text-h1 max-w-[18ch]">
+          Un cockpit, pas un classeur.
+        </h2>
         <p className="text-lead mt-6 max-w-[38rem]">
-          Tout ce qui compte tient sur un écran : votre score, ce qui bouge, ce qu&apos;il faut faire aujourd&apos;hui. Le reste est à un clic, ou à un raccourci clavier.
+          Tout ce qui compte tient sur un écran : votre score, ce qui bouge, ce qu&apos;il faut
+          faire aujourd&apos;hui. Le reste est à un clic, ou à un raccourci clavier.
         </p>
 
         <div className="mt-16 grid gap-5 lg:grid-cols-12">
@@ -55,7 +58,10 @@ export function Product() {
                   { I: CalendarClock, t: "2 actions à échéance" },
                   { I: Bell, t: "1 preuve expire bientôt" },
                 ].map(({ I, t }) => (
-                  <div key={t} className="flex items-center gap-2.5 rounded-[12px] bg-surface-2 px-3.5 py-3 text-[0.875rem]">
+                  <div
+                    key={t}
+                    className="bg-surface-2 flex items-center gap-2.5 rounded-[12px] px-3.5 py-3 text-[0.875rem]"
+                  >
                     <I className="text-accent size-4 shrink-0" aria-hidden />
                     {t}
                   </div>
@@ -72,11 +78,14 @@ export function Product() {
                   { c: "En cours", items: ["Plateforme agréée"] },
                   { c: "Terminé", items: ["MFA messagerie", "Test de restauration"] },
                 ].map((col) => (
-                  <div key={col.c} className="rounded-[12px] bg-surface-2 p-2">
+                  <div key={col.c} className="bg-surface-2 rounded-[12px] p-2">
                     <p className="text-fg-muted px-1 pb-2 font-[600]">{col.c}</p>
                     <div className="grid gap-2">
                       {col.items.map((it) => (
-                        <div key={it} className="rounded-[10px] bg-surface-1 p-2.5 leading-snug shadow-1">
+                        <div
+                          key={it}
+                          className="bg-surface-1 shadow-1 rounded-[10px] p-2.5 leading-snug"
+                        >
                           {it}
                         </div>
                       ))}
@@ -91,16 +100,20 @@ export function Product() {
           </motion.div>
 
           <div className="lg:col-span-12">
-            <div className="relative overflow-hidden rounded-[28px] bg-surface-1 px-6 py-12 shadow-2 sm:px-12">
+            <div className="bg-surface-1 shadow-2 relative overflow-hidden rounded-[28px] px-6 py-12 sm:px-12">
               <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.4fr]">
                 <div>
                   <FileText className="text-accent size-7" aria-hidden />
                   <h3 className="text-h2 mt-4">Le rapport se déplie tout seul.</h3>
                   <p className="text-fg-muted mt-4 max-w-[30rem]">
-                    Synthèse dirigeant en trois pages, rapport détaillé, export CSV et version web partageable par lien signé, révocable et expirable.
+                    Synthèse dirigeant en trois pages, rapport détaillé, export CSV et version web
+                    partageable par lien signé, révocable et expirable.
                   </p>
                 </div>
-                <div className="flex justify-center gap-3 [perspective:1400px] sm:gap-5" aria-hidden>
+                <div
+                  className="flex justify-center gap-3 [perspective:1400px] sm:gap-5"
+                  aria-hidden
+                >
                   {PAGES.map((p, i) => (
                     <motion.div
                       key={p.t}
@@ -109,16 +122,24 @@ export function Product() {
                       viewport={{ once: true, margin: "-20% 0px" }}
                       transition={{ duration: 0.9, delay: 0.15 * i, ease: [0.16, 1, 0.3, 1] }}
                       style={{ transformOrigin: "left center" }}
-                      className="aspect-[1/1.414] w-[30%] max-w-[180px] rounded-[10px] bg-[#FBFBFD] p-3 shadow-3 sm:p-4"
+                      className="shadow-3 aspect-[1/1.414] w-[30%] max-w-[180px] rounded-[10px] bg-[#FBFBFD] p-3 sm:p-4"
                     >
-                      <p className="text-[0.625rem] font-[650] text-[#0B0C12] sm:text-[0.75rem]">{p.t}</p>
+                      <p className="text-[0.625rem] font-[650] text-[#0B0C12] sm:text-[0.75rem]">
+                        {p.t}
+                      </p>
                       <div className="mt-2 h-1.5 w-8 rounded-full bg-[#4F46E5]" />
                       <div className="mt-3 grid gap-1.5">
                         {p.lines.map((w, j) => (
-                          <div key={j} className="h-1.5 rounded-full bg-[#DADCE5]" style={{ width: `${w}%` }} />
+                          <div
+                            key={j}
+                            className="h-1.5 rounded-full bg-[#DADCE5]"
+                            style={{ width: `${w}%` }}
+                          />
                         ))}
                       </div>
-                      {i === 0 ? <div className="mx-auto mt-4 size-10 rounded-full border-[5px] border-[#4F46E5] border-r-[#DADCE5] sm:size-14" /> : null}
+                      {i === 0 ? (
+                        <div className="mx-auto mt-4 size-10 rounded-full border-[5px] border-[#4F46E5] border-r-[#DADCE5] sm:size-14" />
+                      ) : null}
                     </motion.div>
                   ))}
                 </div>

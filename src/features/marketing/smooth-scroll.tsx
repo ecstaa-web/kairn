@@ -15,7 +15,12 @@ export function SmoothScroll() {
     let lenis: { destroy: () => void } | undefined;
     void import("lenis").then(({ default: Lenis }) => {
       if (destroyed) return;
-      lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true, autoRaf: true });
+      lenis = new Lenis({
+        duration: 1.1,
+        easing: (t) => 1 - Math.pow(1 - t, 4),
+        smoothWheel: true,
+        autoRaf: true,
+      });
     });
     return () => {
       destroyed = true;

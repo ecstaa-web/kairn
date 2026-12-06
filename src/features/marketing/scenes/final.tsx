@@ -6,9 +6,16 @@ import { company } from "@/config/company";
 /** Scène 9 : retour au cairn, une phrase, un seul bouton. */
 export function FinalCall() {
   return (
-    <section aria-labelledby="final-title" className="relative isolate overflow-hidden py-[var(--space-section)]">
+    <section
+      aria-labelledby="final-title"
+      className="relative isolate overflow-hidden py-[var(--space-section)]"
+    >
       <div className="container-k grid justify-items-center text-center">
-        <CairnStatic idPrefix="cairn-final" decorative className="cairn-float w-[min(260px,60vw)]" />
+        <CairnStatic
+          idPrefix="cairn-final"
+          decorative
+          className="cairn-float w-[min(260px,60vw)]"
+        />
         <h2 id="final-title" className="text-display mt-6 max-w-[12ch]">
           Une pierre après l&apos;autre.
         </h2>

@@ -11,12 +11,25 @@ import { useMotionPreference } from "@/design-system/motion/preference";
 function parse(spec: string, height: number, vh: number): number {
   const [edge = "top", pos = "top"] = spec.split(/\s+/);
   const e = edge === "center" ? height / 2 : edge === "bottom" ? height : 0;
-  const v = pos === "center" ? vh / 2 : pos === "bottom" ? vh : pos.endsWith("%") ? (vh * Number.parseFloat(pos)) / 100 : 0;
+  const v =
+    pos === "center"
+      ? vh / 2
+      : pos === "bottom"
+        ? vh
+        : pos.endsWith("%")
+          ? (vh * Number.parseFloat(pos)) / 100
+          : 0;
   return e - v;
 }
 
 /** Progression (0 → 1) entre le point de départ et le point d'arrivée, pour un rectangle donné. */
-export function progressFor(rectTop: number, height: number, vh: number, start: string, end: string): number {
+export function progressFor(
+  rectTop: number,
+  height: number,
+  vh: number,
+  start: string,
+  end: string,
+): number {
   const s = rectTop + parse(start, height, vh);
   const e = rectTop + parse(end, height, vh);
   // s atteint 0 au point de départ, e au point d'arrivée ; leur écart est constant.

@@ -31,9 +31,18 @@ export function verifyUnsubscribeToken(token: string): string | null {
 /** Désinscrit une adresse de toute communication marketing (idempotent, journalisé). */
 export async function unsubscribe(email: string, source: string): Promise<void> {
   await db.$transaction(async (tx) => {
-    await tx.emailSuppression.upsert({ where: { email }, create: { email, reason: "unsubscribe" }, update: {} });
-    await tx.lead.updateMany({ where: { email, unsubscribedAt: null }, data: { unsubscribedAt: new Date(), marketingOptIn: false } });
-    await tx.consent.create({ data: { email, purpose: "marketing", version: "withdrawal", granted: false, source } });
+    await tx.emailSuppression.upsert({
+      where: { email },
+      create: { email, reason: "unsubscribe" },
+      update: {},
+    });
+    await tx.lead.updateMany({
+      where: { email, unsubscribedAt: null },
+      data: { unsubscribedAt: new Date(), marketingOptIn: false },
+    });
+    await tx.consent.create({
+      data: { email, purpose: "marketing", version: "withdrawal", granted: false, source },
+    });
     await audit({ action: "email.unsubscribe", targetType: "email", metadata: { source } }, tx);
   });
 }
