@@ -1,0 +1,13 @@
+name: "Construction"
+title: "Construction compliance, laid stone by stone"
+lead: "Progress invoices, layered subcontracting, demanding main contractors. Kairn tells you what is missing and helps you prove it."
+stakes:
+  - title: "Invoices are changing shape"
+    text: "Progress invoices and retentions go through e-invoicing too. Better check that your software keeps up."
+  - title: "Main contractors want evidence"
+    text: "Large clients increasingly require security attestations from subcontractors. A trust page answers in one link."
+  - title: "Connected sites, so exposed sites"
+    text: "Site tablets, remote access, shared mailboxes: every account without two-factor authentication is an open door."
+testimonial:
+  quote: "We knew we were late on e-invoicing. Within a month, we had a plan and our first evidence."
+  author: "Claude L., head of a structural works company (fictional testimonial)"

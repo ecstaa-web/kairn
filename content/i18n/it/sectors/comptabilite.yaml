@@ -1,0 +1,13 @@
+name: "Studi contabili"
+title: "Dimostra ai clienti che sei pronto"
+lead: "Accompagni i clienti nella fatturazione elettronica. Kairn ti aiuta ad applicare lo stesso rigore al tuo studio, e a dimostrarlo."
+stakes:
+  - title: "I dati dei clienti, il tuo primo patrimonio"
+    text: "Bilanci, buste paga, estratti conto. Il GDPR ti impone di sapere dove sono e chi vi accede."
+  - title: "Un bersaglio ideale per il phishing"
+    text: "Falsi ordini di bonifico, furto d'identità di un cliente, allegati infetti. La formazione del team si misura e si dimostra."
+  - title: "Partner Kairn"
+    text: "Consiglia Kairn ai tuoi clienti, segui i loro progressi con il loro consenso e ricevi una commissione trasparente."
+testimonial:
+  quote: "I clienti ci chiedevano se eravamo pronti. Oggi inviamo loro la nostra pagina di fiducia."
+  author: "Morgane R., commercialista associata (testimonianza fittizia)"

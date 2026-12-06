@@ -1,0 +1,28 @@
+plans:
+  - name: "Essential"
+    pitch: "For SMEs that want a clear direction and their evidence in order."
+    features:
+      [
+        Initial audit across all 4 areas,
+        Prioritised action plan,
+        Evidence vault with expiry reminders,
+        Quarterly report,
+      ]
+  - name: "Pilot"
+    pitch: "A dedicated consultant and a trust page for your clients."
+    features:
+      [
+        Everything in Essential,
+        "Dedicated consultant, monthly check-in",
+        "“Kairn Verified” trust page",
+        Monthly report and presentation mode,
+      ]
+  - name: "Mastery"
+    pitch: "For organisations exposed to NIS2 and to demanding large clients."
+    features:
+      [
+        Everything in Pilot,
+        NIS2 watch and client audit preparation,
+        Industry benchmark,
+        Incident support (on quote),
+      ]

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
+import { getLocale, getT } from "@/i18n/server";
 import { company } from "@/config/company";
 import { monaSans, mono } from "@/design-system/fonts";
 import { Providers } from "@/design-system/providers";
@@ -35,11 +36,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const saved = store.get("kairn_theme")?.value;
   const theme = saved === "light" ? "light" : "dark";
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const [locale, t] = await Promise.all([getLocale(), getT()]);
   const motion = store.get("kairn_motion")?.value === "reduced" ? "reduced" : "auto";
   const sound = store.get("kairn_sound")?.value === "on";
   return (
     <html
-      lang="fr"
+      lang={locale}
       data-theme={theme}
       data-motion={motion}
       className={`${monaSans.variable} ${mono.variable}`}
@@ -58,9 +60,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="grain">
         <a href="#contenu" className="skip-link">
-          Aller au contenu
+          {t.common.skip}
         </a>
-        <Providers motion={motion} sound={sound}>
+        <Providers motion={motion} sound={sound} locale={locale}>
           {children}
         </Providers>
       </body>

@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { ScoreRing } from "@/design-system/components/score-ring";
 import { Progress } from "@/design-system/components/progress";
 import { StatusPill } from "@/design-system/components/status";
+import { useT } from "@/i18n/client";
 
 /** Fenêtre d'application stylisée pour les maquettes de la vitrine (illustratives, données fictives). */
 export function AppFrame({
@@ -31,18 +32,17 @@ export function AppFrame({
 }
 
 export function MockMeasure() {
+  const m = useT().mocks;
   return (
-    <AppFrame title="Audit · Socle cyber">
+    <AppFrame title={m.audit}>
       <div className="flex items-center justify-between text-[0.8125rem]">
-        <span className="text-fg-muted">Question 7 sur 25</span>
-        <span className="text-fg-subtle">Enregistré</span>
+        <span className="text-fg-muted">{m.question}</span>
+        <span className="text-fg-subtle">{m.saved}</span>
       </div>
-      <Progress value={28} label="Progression de l'audit" className="mt-3" />
-      <p className="mt-6 text-[1.25rem] leading-snug font-[620] tracking-[-0.02em]">
-        La double authentification est-elle activée sur les messageries ?
-      </p>
+      <Progress value={28} label={m.progress} className="mt-3" />
+      <p className="mt-6 text-[1.25rem] leading-snug font-[620] tracking-[-0.02em]">{m.mfa}</p>
       <div className="mt-5 grid gap-2">
-        {["Oui, partout", "En partie", "Non", "Je ne sais pas"].map((a, i) => (
+        {m.answers.map((a, i) => (
           <div
             key={a}
             className={cn(
@@ -58,20 +58,22 @@ export function MockMeasure() {
   );
 }
 
-const ACTIONS = [
-  { t: "Activer la double authentification", pts: 6, done: true },
-  { t: "Tester une restauration de sauvegarde", pts: 5, done: true },
-  { t: "Choisir une plateforme de réception", pts: 4, done: false },
+const ACTION_META = [
+  { pts: 6, done: true },
+  { pts: 5, done: true },
+  { pts: 4, done: false },
 ];
 
 export function MockFix() {
+  const m = useT().mocks;
+  const ACTIONS = m.actions.map((t, i) => ({ t, ...ACTION_META[i]! }));
   return (
-    <AppFrame title="Plan d'action">
+    <AppFrame title={m.plan}>
       <div className="flex items-center gap-5">
         <ScoreRing score={71} size={104} stroke={8} delta={6} />
         <div>
-          <p className="text-[1.0625rem] font-[620]">3 actions cette semaine</p>
-          <p className="text-fg-muted text-[0.875rem]">Classées par gain et par effort.</p>
+          <p className="text-[1.0625rem] font-[620]">{m.week}</p>
+          <p className="text-fg-muted text-[0.875rem]">{m.ranked}</p>
         </div>
       </div>
       <ul className="mt-5 grid gap-2">
@@ -107,31 +109,31 @@ export function MockFix() {
   );
 }
 
+const PROOF_STATUS = ["ok", "ok", "warn", "ok"] as const;
+
 export function MockProve() {
+  const m = useT().mocks;
   return (
-    <AppFrame title="Coffre de preuves">
+    <AppFrame title={m.vault}>
       <div className="grid grid-cols-2 gap-3">
-        {[
-          { n: "Politique de sauvegarde", s: "ok" as const, d: "Valide jusqu'au 12/2027" },
-          { n: "Attestation plateforme agréée", s: "ok" as const, d: "Valide" },
-          { n: "Registre des traitements", s: "warn" as const, d: "Expire dans 12 jours" },
-          { n: "Sensibilisation 2026", s: "ok" as const, d: "14 participants" },
-        ].map((p) => (
-          <div key={p.n} className="bg-surface-2 rounded-[14px] p-3.5">
-            <FileCheck2 className="text-fg-muted size-5" aria-hidden />
-            <p className="mt-3 text-[0.875rem] leading-snug font-[580]">{p.n}</p>
-            <StatusPill health={p.s} className="mt-2.5">
-              {p.d}
-            </StatusPill>
-          </div>
-        ))}
+        {m.proofs
+          .map((x, i) => ({ ...x, s: PROOF_STATUS[i]! }))
+          .map((p) => (
+            <div key={p.n} className="bg-surface-2 rounded-[14px] p-3.5">
+              <FileCheck2 className="text-fg-muted size-5" aria-hidden />
+              <p className="mt-3 text-[0.875rem] leading-snug font-[580]">{p.n}</p>
+              <StatusPill health={p.s} className="mt-2.5">
+                {p.d}
+              </StatusPill>
+            </div>
+          ))}
       </div>
       <div className="bg-accent-soft mt-4 flex items-center justify-between rounded-[14px] px-4 py-3">
         <span className="flex items-center gap-2 text-[0.9375rem] font-[600]">
-          <ShieldCheck className="text-accent size-5" aria-hidden /> Kairn Vérifié
+          <ShieldCheck className="text-accent size-5" aria-hidden /> {m.verified}
         </span>
         <span className="text-fg-muted flex items-center gap-1.5 text-[0.8125rem]">
-          <Upload className="size-3.5" aria-hidden /> Page de confiance publiée
+          <Upload className="size-3.5" aria-hidden /> {m.published}
         </span>
       </div>
     </AppFrame>

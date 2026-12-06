@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/design-system/components/button";
+import { useT } from "@/i18n/client";
 
 type Theme = "dark" | "light";
 
@@ -30,6 +31,7 @@ export function ThemeToggle({
   className?: string;
 }) {
   const theme = useTheme(initial);
+  const t = useT();
   const next = theme === "dark" ? "light" : "dark";
   const toggle = () => {
     const apply = () => {
@@ -48,7 +50,7 @@ export function ThemeToggle({
       size="icon"
       className={className}
       onClick={toggle}
-      aria-label={theme === "dark" ? "Passer au thème clair" : "Passer au thème sombre"}
+      aria-label={theme === "dark" ? t.common.themeToLight : t.common.themeToDark}
     >
       {theme === "dark" ? <Sun /> : <Moon />}
     </Button>

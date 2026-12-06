@@ -370,3 +370,46 @@
     opacity: 0;
   }
 }
+
+/* ── Vitrine : bandeau défilant et dégradé animé ─────────────────────────── */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes sheen {
+  to {
+    background-position: 200% center;
+  }
+}
+.text-sheen {
+  background: linear-gradient(
+      100deg,
+      var(--fg) 0%,
+      var(--fg) 35%,
+      var(--accent) 50%,
+      var(--fg) 65%,
+      var(--fg) 100%
+    )
+    0 center / 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 6s var(--ease-in-out, ease-in-out) infinite;
+}
+[data-motion="reduced"] .marquee-track,
+[data-motion="reduced"] .text-sheen {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .text-sheen {
+    animation: none;
+  }
+}

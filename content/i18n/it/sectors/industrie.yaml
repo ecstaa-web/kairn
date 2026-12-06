@@ -1,0 +1,13 @@
+name: "Industria"
+title: "Uno stabilimento che gira, prove che seguono"
+lead: "Macchine connesse, catena di fornitura, clienti soggetti alla NIS2. Kairn trasforma la cybersicurezza della tua PMI industriale in un piano d'azione concreto."
+stakes:
+  - title: "I tuoi clienti potrebbero rientrare nella NIS2"
+    text: "Anche se non sei direttamente interessato, i committenti ti chiederanno garanzie di sicurezza."
+  - title: "Un fermo produttivo costa caro"
+    text: "Un ransomware può bloccare la produzione per settimane. Backup offline e segmentazione di rete ne limitano l'impatto."
+  - title: "Fornitori da fatturare diversamente"
+    text: "La fatturazione elettronica riguarda anche gli acquisti: ogni fornitore dovrà inviarti fatture strutturate."
+testimonial:
+  quote: "Il piano d'azione stava in una pagina. Il consiglio di direzione ha finalmente capito a che punto eravamo."
+  author: "Yanis G., amministratore delegato di una PMI di meccanica di precisione (testimonianza fittizia)"

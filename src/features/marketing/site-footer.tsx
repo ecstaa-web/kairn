@@ -1,53 +1,55 @@
 import Link from "next/link";
-import { company, legalNotices } from "@/config/company";
+import { company } from "@/config/company";
+import { getT } from "@/i18n/server";
 import { Logo } from "@/features/marketing/logo";
 
-const COLUMNS = [
-  {
-    title: "Produit",
-    links: [
-      { href: "/#methode", label: "Méthode" },
-      { href: "/offres", label: "Offres" },
-      { href: "/diagnostic", label: "Diagnostic gratuit" },
-      { href: "/connexion", label: "Espace client" },
-    ],
-  },
-  {
-    title: "Secteurs",
-    links: [
-      { href: "/secteurs/btp", label: "BTP" },
-      { href: "/secteurs/comptabilite", label: "Cabinets comptables" },
-      { href: "/secteurs/industrie", label: "Industrie" },
-      { href: "/secteurs", label: "Tous les secteurs" },
-    ],
-  },
-  {
-    title: "Ressources",
-    links: [
-      { href: "/blog", label: "Articles" },
-      { href: "/prescripteurs", label: "Devenir prescripteur" },
-      { href: "/securite", label: "Sécurité" },
-      { href: "/accessibilite", label: "Accessibilité" },
-    ],
-  },
-  {
-    title: "Légal",
-    links: [
-      { href: "/mentions-legales", label: "Mentions légales" },
-      { href: "/confidentialite", label: "Confidentialité" },
-      { href: "/conditions", label: "Conditions générales" },
-      { href: "/cookies", label: "Cookies" },
-    ],
-  },
-];
-
-export function SiteFooter() {
+export async function SiteFooter() {
+  const t = await getT();
+  const f = t.footer;
+  const COLUMNS = [
+    {
+      title: f.product,
+      links: [
+        { href: "/#methode", label: f.method },
+        { href: "/offres", label: f.offers },
+        { href: "/diagnostic", label: f.diagnostic },
+        { href: "/connexion", label: f.clientArea },
+      ],
+    },
+    {
+      title: f.sectors,
+      links: [
+        { href: "/secteurs/btp", label: f.btp },
+        { href: "/secteurs/comptabilite", label: f.accounting },
+        { href: "/secteurs/industrie", label: f.industry },
+        { href: "/secteurs", label: f.allSectors },
+      ],
+    },
+    {
+      title: f.resources,
+      links: [
+        { href: "/blog", label: f.articles },
+        { href: "/prescripteurs", label: f.becomePartner },
+        { href: "/securite", label: f.security },
+        { href: "/accessibilite", label: f.accessibility },
+      ],
+    },
+    {
+      title: f.legal,
+      links: [
+        { href: "/mentions-legales", label: f.legalNotice },
+        { href: "/confidentialite", label: f.privacy },
+        { href: "/conditions", label: f.terms },
+        { href: "/cookies", label: f.cookies },
+      ],
+    },
+  ];
   return (
     <footer className="border-border border-t">
       <div className="container-wide grid gap-12 py-16 md:grid-cols-[1.3fr_repeat(4,1fr)]">
         <div className="max-w-xs">
           <Logo />
-          <p className="text-fg-muted mt-4 text-[0.9375rem]">{company.baseline}</p>
+          <p className="text-fg-muted mt-4 text-[0.9375rem]">{t.company.baseline}</p>
         </div>
         {COLUMNS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
@@ -69,10 +71,12 @@ export function SiteFooter() {
       </div>
       <div className="container-wide text-fg-subtle border-border flex flex-wrap justify-between gap-4 border-t py-6 text-[0.8125rem]">
         <p>
-          © {new Date().getFullYear()} {company.legalName} (société fictive).{" "}
-          {legalNotices.decisionSupport}
+          © {new Date().getFullYear()} {company.legalName} ({f.fictionalCompany}).{" "}
+          {t.notices.decisionSupport}
         </p>
-        <p>Contenus réglementaires : {legalNotices.regulatoryDraft.toLowerCase()}</p>
+        <p>
+          {f.regulatory} {t.notices.regulatoryDraft.toLowerCase()}
+        </p>
       </div>
     </footer>
   );

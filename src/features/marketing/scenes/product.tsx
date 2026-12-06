@@ -1,12 +1,14 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Bell, CalendarClock, FileText, Gauge } from "lucide-react";
+import { Bell, CalendarClock, FileText, Flame, Gauge, TriangleAlert } from "lucide-react";
 import { ScoreRing } from "@/design-system/components/score-ring";
 import { DomainCairn } from "@/design-system/components/domain-cairn";
 import { StatusPill } from "@/design-system/components/status";
 import { AppFrame } from "@/features/marketing/mockups";
 import { useMotionPreference } from "@/design-system/motion/preference";
+import { Parallax, TiltCard, ZoomOnScroll } from "@/features/marketing/motion-kit";
+import { useT } from "@/i18n/client";
 
 const reveal = (reduced: boolean, delay = 0) =>
   reduced
@@ -18,97 +20,122 @@ const reveal = (reduced: boolean, delay = 0) =>
         transition: { duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] as const },
       };
 
-const PAGES = [
-  { t: "Synthèse dirigeant", lines: [72, 90, 60, 84] },
-  { t: "Plan d'action", lines: [88, 64, 76, 52] },
-  { t: "Preuves et annexes", lines: [58, 80, 70, 66] },
+const PAGE_LINES = [
+  [72, 90, 60, 84],
+  [88, 64, 76, 52],
+  [58, 80, 70, 66],
 ];
+const CHIP_ICONS = [Gauge, CalendarClock, Bell];
 
 /** Scène 5 : le produit en action. Maquettes illustratives, données fictives. */
 export function Product() {
   const { reduced } = useMotionPreference();
+  const t = useT();
+  const pr = t.home.product;
+  const d = t.home.domains;
+  const PAGES = pr.pages.map((title, i) => ({ t: title, lines: PAGE_LINES[i]! }));
   return (
     <section aria-labelledby="product-title" className="py-[var(--space-section)]">
       <div className="container-wide">
         <h2 id="product-title" className="text-h1 max-w-[18ch]">
-          Un cockpit, pas un classeur.
+          {pr.title}
         </h2>
-        <p className="text-lead mt-6 max-w-[38rem]">
-          Tout ce qui compte tient sur un écran : votre score, ce qui bouge, ce qu&apos;il faut
-          faire aujourd&apos;hui. Le reste est à un clic, ou à un raccourci clavier.
-        </p>
+        <p className="text-lead mt-6 max-w-[38rem]">{pr.lead}</p>
 
-        <div className="mt-16 grid gap-5 lg:grid-cols-12">
-          <motion.div {...reveal(reduced)} className="lg:col-span-7">
-            <AppFrame title="Cockpit · Batisud Construction (fictif)" className="h-full">
-              <div className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
-                <ScoreRing score={74} size={148} stroke={10} delta={4} />
-                <DomainCairn
-                  domains={[
-                    { key: "einvoicing", label: "Facturation électronique", score: 82 },
-                    { key: "cyber", label: "Socle cyber", score: 68 },
-                    { key: "gdpr", label: "RGPD", score: 79 },
-                    { key: "nis2", label: "Veille NIS2", score: 55 },
-                  ]}
-                />
-              </div>
-              <div className="mt-6 grid gap-2 sm:grid-cols-3">
-                {[
-                  { I: Gauge, t: "+4 pts cette semaine" },
-                  { I: CalendarClock, t: "2 actions à échéance" },
-                  { I: Bell, t: "1 preuve expire bientôt" },
-                ].map(({ I, t }) => (
-                  <div
-                    key={t}
-                    className="bg-surface-2 flex items-center gap-2.5 rounded-[12px] px-3.5 py-3 text-[0.875rem]"
-                  >
-                    <I className="text-accent size-4 shrink-0" aria-hidden />
-                    {t}
+        <ZoomOnScroll className="relative mt-14">
+          <Parallax
+            speed={50}
+            className="pointer-events-none absolute -top-6 right-[4%] z-10 hidden lg:block"
+          >
+            <div
+              className="glass shadow-3 flex items-center gap-3 rounded-[16px] px-4 py-3"
+              aria-hidden
+            >
+              <TriangleAlert className="text-warn size-5" />
+              <span className="text-[0.875rem] font-[600]">{pr.float.alert}</span>
+            </div>
+          </Parallax>
+          <Parallax
+            speed={90}
+            className="pointer-events-none absolute -bottom-8 left-[38%] z-10 hidden lg:block"
+          >
+            <div
+              className="glass shadow-3 flex items-center gap-3 rounded-[16px] px-4 py-3"
+              aria-hidden
+            >
+              <Flame className="text-accent size-5" />
+              <span className="text-[0.875rem] font-[600]">{pr.float.streak}</span>
+            </div>
+          </Parallax>
+          <div className="grid gap-5 lg:grid-cols-12">
+            <motion.div {...reveal(reduced)} className="lg:col-span-7">
+              <TiltCard className="h-full rounded-[22px]">
+                <AppFrame title={pr.cockpit} className="h-full">
+                  <div className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
+                    <ScoreRing score={74} size={148} stroke={10} delta={4} />
+                    <DomainCairn
+                      domains={[
+                        { key: "einvoicing", label: d.einvoicing, score: 82 },
+                        { key: "cyber", label: d.cyber, score: 68 },
+                        { key: "gdpr", label: d.gdpr, score: 79 },
+                        { key: "nis2", label: d.nis2, score: 55 },
+                      ]}
+                    />
                   </div>
-                ))}
-              </div>
-            </AppFrame>
-          </motion.div>
-
-          <motion.div {...reveal(reduced, 0.1)} className="lg:col-span-5">
-            <AppFrame title="Plan d'action · Kanban" className="h-full">
-              <div className="grid grid-cols-3 gap-2.5 text-[0.8125rem]">
-                {[
-                  { c: "À faire", items: ["Registre des traitements", "Clause sous-traitants"] },
-                  { c: "En cours", items: ["Plateforme agréée"] },
-                  { c: "Terminé", items: ["MFA messagerie", "Test de restauration"] },
-                ].map((col) => (
-                  <div key={col.c} className="bg-surface-2 rounded-[12px] p-2">
-                    <p className="text-fg-muted px-1 pb-2 font-[600]">{col.c}</p>
-                    <div className="grid gap-2">
-                      {col.items.map((it) => (
+                  <div className="mt-6 grid gap-2 sm:grid-cols-3">
+                    {pr.chips
+                      .map((label, i) => ({ I: CHIP_ICONS[i]!, t: label }))
+                      .map(({ I, t }) => (
                         <div
-                          key={it}
-                          className="bg-surface-1 shadow-1 rounded-[10px] p-2.5 leading-snug"
+                          key={t}
+                          className="bg-surface-2 flex items-center gap-2.5 rounded-[12px] px-3.5 py-3 text-[0.875rem]"
                         >
-                          {it}
+                          <I className="text-accent size-4 shrink-0" aria-hidden />
+                          {t}
                         </div>
                       ))}
-                    </div>
                   </div>
-                ))}
-              </div>
-              <StatusPill health="ok" className="mt-4">
-                Action terminée : +6 pts
-              </StatusPill>
-            </AppFrame>
-          </motion.div>
+                </AppFrame>
+              </TiltCard>
+            </motion.div>
 
-          <div className="lg:col-span-12">
+            <motion.div {...reveal(reduced, 0.1)} className="lg:col-span-5">
+              <TiltCard className="h-full rounded-[22px]">
+                <AppFrame title={pr.kanban} className="h-full">
+                  <div className="grid grid-cols-3 gap-2.5 text-[0.8125rem]">
+                    {pr.columns.map((col) => (
+                      <div key={col.c} className="bg-surface-2 rounded-[12px] p-2">
+                        <p className="text-fg-muted px-1 pb-2 font-[600]">{col.c}</p>
+                        <div className="grid gap-2">
+                          {col.items.map((it) => (
+                            <div
+                              key={it}
+                              className="bg-surface-1 shadow-1 rounded-[10px] p-2.5 leading-snug"
+                            >
+                              {it}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <StatusPill health="ok" className="mt-4">
+                    {pr.done}
+                  </StatusPill>
+                </AppFrame>
+              </TiltCard>
+            </motion.div>
+          </div>
+        </ZoomOnScroll>
+
+        <div className="mt-5">
+          <div>
             <div className="bg-surface-1 shadow-2 relative overflow-hidden rounded-[28px] px-6 py-12 sm:px-12">
               <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.4fr]">
                 <div>
                   <FileText className="text-accent size-7" aria-hidden />
-                  <h3 className="text-h2 mt-4">Le rapport se déplie tout seul.</h3>
-                  <p className="text-fg-muted mt-4 max-w-[30rem]">
-                    Synthèse dirigeant en trois pages, rapport détaillé, export CSV et version web
-                    partageable par lien signé, révocable et expirable.
-                  </p>
+                  <h3 className="text-h2 mt-4">{pr.reportTitle}</h3>
+                  <p className="text-fg-muted mt-4 max-w-[30rem]">{pr.reportText}</p>
                 </div>
                 <div
                   className="flex justify-center gap-3 [perspective:1400px] sm:gap-5"

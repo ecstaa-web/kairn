@@ -1,0 +1,28 @@
+plans:
+  - name: "Essenziale"
+    pitch: "Per le PMI che vogliono una rotta chiara e le prove in ordine."
+    features:
+      [
+        Audit iniziale sui 4 ambiti,
+        Piano d'azione con priorità,
+        Archivio prove e promemoria di scadenza,
+        Report trimestrale,
+      ]
+  - name: "Controllo"
+    pitch: "Un consulente dedicato e una pagina di fiducia per i tuoi clienti."
+    features:
+      [
+        Tutto Essenziale,
+        "Consulente dedicato, incontro mensile",
+        "Pagina di fiducia «Kairn Verificato»",
+        Report mensile e modalità presentazione,
+      ]
+  - name: "Padronanza"
+    pitch: "Per le realtà esposte alla NIS2 e alle richieste dei grandi committenti."
+    features:
+      [
+        Tutto Controllo,
+        Monitoraggio NIS2 e preparazione agli audit dei clienti,
+        Confronto di settore,
+        Supporto in caso di incidente (su preventivo),
+      ]

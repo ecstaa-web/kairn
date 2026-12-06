@@ -1,0 +1,10 @@
+name: "Healthcare and social care"
+title: "Sensitive data, a duty of proof"
+lead: "Health data, continuity of care, organisations often hit by ransomware. Kairn structures your compliance."
+stakes:
+  - title: "Health data"
+    text: "It is sensitive data under GDPR, with stricter hosting and access obligations."
+  - title: "Continuity first"
+    text: "An incident can interrupt care. The continuity plan is prepared before, not during."
+  - title: "NIS2 on the horizon"
+    text: "Part of the healthcare sector falls within NIS2. Check your situation, indicatively until the law is enacted."

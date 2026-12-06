@@ -8,12 +8,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/design-system/components/button";
 import type { PlansFile } from "@/content/load";
-
-const eur = new Intl.NumberFormat("fr-FR", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
+import { useIntlLocale, useT } from "@/i18n/client";
 
 /** Prix mensuel affiché : en annuel, les mois offerts sont répartis sur l'année. */
 /** Équivalent mensuel affiché, en euros entiers (le montant facturé vient de `planPricing`). */
@@ -38,6 +33,14 @@ export function Pricing({
   data: PlansFile;
   planHeading?: "h2" | "h3";
 }) {
+  const t = useT();
+  const pt = t.pricing;
+  const intl = useIntlLocale();
+  const eur = new Intl.NumberFormat(intl, {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  });
   const [annual, setAnnual] = useState(false);
   const [headcount, setHeadcount] = useState(60);
   const sliderId = useId();
@@ -48,8 +51,9 @@ export function Pricing({
       <div className="bg-surface-1 shadow-1 flex flex-col gap-8 rounded-[16px] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex-1">
           <label htmlFor={sliderId} className="text-[0.9375rem] font-[600]">
-            Votre effectif{"\u00a0"}:{" "}
-            <span className="tabular text-accent">{headcount} salariés</span>
+            {pt.headcount}
+            {intl.startsWith("fr") ? "\u00a0:" : ":"}{" "}
+            <span className="tabular text-accent">{t.common.employees(headcount)}</span>
           </label>
           <input
             id={sliderId}
@@ -59,18 +63,18 @@ export function Pricing({
             step={5}
             value={headcount}
             onChange={(e) => setHeadcount(Number(e.target.value))}
-            aria-valuetext={`${headcount} salariés, offre conseillée : ${recommended.name}`}
+            aria-valuetext={pt.headcountValue(headcount, recommended.name)}
             className="mt-3 w-full max-w-[420px] accent-[var(--accent)]"
           />
         </div>
         <div
           role="radiogroup"
-          aria-label="Facturation"
+          aria-label={pt.billing}
           className="bg-surface-2 inline-flex self-start rounded-full p-1 sm:self-auto"
         >
           {[
-            { v: false, l: "Mensuel" },
-            { v: true, l: `Annuel, ${data.annualDiscountMonths} mois offerts` },
+            { v: false, l: pt.monthly },
+            { v: true, l: pt.annual(data.annualDiscountMonths) },
           ].map((o) => (
             <button
               key={o.l}
@@ -104,7 +108,7 @@ export function Pricing({
             <li
               key={p.key}
               className={cn(
-                "relative flex flex-col rounded-[28px] p-7 transition-[box-shadow,background-color] duration-[var(--dur-normal)]",
+                "relative flex flex-col rounded-[28px] p-7 transition-[box-shadow,background-color,translate] duration-[var(--dur-normal)] ease-[var(--ease-out-expo)] hover:-translate-y-1.5 motion-reduce:hover:translate-y-0",
                 isRec
                   ? "bg-surface-1 shadow-[0_0_0_1.5px_var(--accent),var(--shadow-3)]"
                   : "bg-surface-1/60 shadow-1",
@@ -112,24 +116,28 @@ export function Pricing({
             >
               {isRec ? (
                 <span className="bg-accent text-accent-fg absolute -top-3 left-7 rounded-full px-3 py-1 text-[0.8125rem] font-[600]">
-                  Conseillée pour vous
+                  {pt.recommended}
                 </span>
               ) : null}
               <PlanHeading className="text-h3">{p.name}</PlanHeading>
               <p className="text-fg-muted mt-1 text-[0.875rem]">
-                {p.headcount.min} à {p.headcount.max} salariés
+                {pt.range(p.headcount.min, p.headcount.max)}
               </p>
               <p className="mt-6 flex items-baseline gap-1.5">
                 <span className="text-[2.75rem] leading-none font-[680] tracking-[-0.04em]">
                   {eur.format(price)}
                 </span>
-                <span className="text-fg-muted text-[0.9375rem]">HT / mois</span>
+                <span className="text-fg-muted text-[0.9375rem]">{t.common.perMonthHt}</span>
               </p>
               <p className="text-fg-subtle mt-2 text-[0.8125rem]">
                 {annual
-                  ? `Facturé ${eur.format(planPricing(p, "year", data.annualDiscountMonths).yearlyCents / 100)} HT par an. `
+                  ? pt.billedYearly(
+                      eur.format(
+                        planPricing(p, "year", data.annualDiscountMonths).yearlyCents / 100,
+                      ),
+                    )
                   : ""}
-                Installation {eur.format(p.setup)} HT.
+                {pt.setup(eur.format(p.setup))}
               </p>
               <p className="mt-5 text-[0.9375rem]">{p.pitch}</p>
               <ul className="mt-5 grid gap-2.5 text-[0.9375rem]">
@@ -143,7 +151,7 @@ export function Pricing({
               <div className="mt-auto pt-8">
                 <Button asChild variant={isRec ? "primary" : "secondary"} className="w-full">
                   <Link href={`/inscription?offre=${p.key}${annual ? "&annuel=1" : ""}`}>
-                    Choisir {p.name}
+                    {pt.choose(p.name)}
                   </Link>
                 </Button>
               </div>
@@ -151,10 +159,7 @@ export function Pricing({
           );
         })}
       </ul>
-      <p className="text-fg-subtle mt-6 text-[0.8125rem]">
-        Prix hors taxes. Sans engagement au-delà de la période en cours. Paiement sécurisé par
-        Stripe.
-      </p>
+      <p className="text-fg-subtle mt-6 text-[0.8125rem]">{pt.footnote}</p>
     </div>
   );
 }

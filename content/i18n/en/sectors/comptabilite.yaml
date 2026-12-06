@@ -1,0 +1,13 @@
+name: "Accounting firms"
+title: "Show your clients you are ready"
+lead: "You guide your clients through e-invoicing. Kairn helps you apply the same rigour to your own firm, and prove it."
+stakes:
+  - title: "Your clients' data, your first asset"
+    text: "Balance sheets, payslips, bank statements. GDPR requires you to know where they are and who can access them."
+  - title: "A prime target for phishing"
+    text: "Fake transfer orders, client impersonation, booby-trapped attachments. Team awareness can be measured and proven."
+  - title: "Kairn partner"
+    text: "Recommend Kairn to your clients, follow their progress with their consent and earn a transparent commission."
+testimonial:
+  quote: "Our clients kept asking whether we were ready. Today, we send them our trust page."
+  author: "Morgane R., partner chartered accountant (fictional testimonial)"

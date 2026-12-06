@@ -3,17 +3,21 @@
 import { useRef } from "react";
 import { DomainCairn } from "@/design-system/components/domain-cairn";
 import { useScrollProgress } from "@/features/marketing/use-scroll-progress";
+import { Parallax, Reveal } from "@/features/marketing/motion-kit";
+import { useT } from "@/i18n/client";
 
 const TARGET = 78;
-const DOMAINS = [
-  { key: "einvoicing", label: "Facturation électronique", score: 84 },
-  { key: "cyber", label: "Socle cyber", score: 76 },
-  { key: "gdpr", label: "RGPD", score: 81 },
-  { key: "nis2", label: "Veille NIS2", score: 62 },
-];
+const SCORES = { einvoicing: 84, cyber: 76, gdpr: 81, nis2: 62 } as const;
 
 /** Scène 4 : l'anneau géant se remplit au rythme du défilement ; le score se lit aussi en chiffres. */
 export function ScoreScene() {
+  const t = useT();
+  const sc = t.home.score;
+  const DOMAINS = (Object.keys(SCORES) as (keyof typeof SCORES)[]).map((key) => ({
+    key,
+    label: t.home.domains[key],
+    score: SCORES[key],
+  }));
   const arc = useRef<SVGCircleElement>(null);
   const num = useRef<HTMLSpanElement>(null);
   const R = 180;
@@ -34,7 +38,7 @@ export function ScoreScene() {
         <div
           className="relative mx-auto aspect-square w-full max-w-[460px]"
           role="img"
-          aria-label={`Exemple de score global : ${TARGET} sur 100`}
+          aria-label={sc.aria(TARGET)}
         >
           <div
             aria-hidden
@@ -70,23 +74,22 @@ export function ScoreScene() {
               >
                 {reduced ? TARGET : 0}
               </span>
-              <span className="text-fg-muted text-[1rem]">sur 100</span>
+              <span className="text-fg-muted text-[1rem]">{sc.outOf}</span>
             </div>
           </div>
         </div>
-        <div>
-          <h2 id="score-title" className="text-h1 max-w-[14ch]">
-            Un score que tout le monde comprend.
-          </h2>
-          <p className="text-lead mt-6 max-w-[34rem]">
-            Un chiffre de 0 à 100, décomposé en quatre domaines. Votre comité de direction le lit en
-            dix secondes ; votre consultant sait exactement quoi faire ensuite.
-          </p>
-          <DomainCairn domains={DOMAINS} className="mt-10 max-w-[520px]" />
-          <p className="text-fg-subtle mt-4 text-[0.8125rem]">
-            Exemple illustratif, données fictives.
-          </p>
-        </div>
+        <Parallax speed={-40}>
+          <Reveal>
+            <h2 id="score-title" className="text-h1 max-w-[14ch]">
+              {sc.title}
+            </h2>
+            <p className="text-lead mt-6 max-w-[34rem]">{sc.lead}</p>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <DomainCairn domains={DOMAINS} className="mt-10 max-w-[520px]" />
+            <p className="text-fg-subtle mt-4 text-[0.8125rem]">{sc.example}</p>
+          </Reveal>
+        </Parallax>
       </div>
     </section>
   );

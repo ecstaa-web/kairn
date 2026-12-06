@@ -1,27 +1,55 @@
 import "server-only";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
 import { DEFAULT_SCORING, type ScoringConfig } from "@/features/scoring/engine";
 import { deepFrenchSpacing } from "@/lib/typography";
+import type { Locale } from "@/i18n/config";
 
 const ROOT = path.join(process.cwd(), "content");
 const cache = new Map<string, unknown>();
 
-/** Lit et valide un fichier de contenu (YAML ou JSON). Mis en cache en production. */
-function load<T>(file: string, schema: z.ZodType<T>): T {
-  if (process.env.NODE_ENV === "production" && cache.has(file)) return cache.get(file) as T;
+/** Fusionne une traduction partielle dans le contenu français (objets par clé, listes par position). */
+export function overlay(base: unknown, tr: unknown): unknown {
+  if (tr === undefined || tr === null) return base;
+  if (Array.isArray(base) && Array.isArray(tr)) return base.map((b, i) => overlay(b, tr[i]));
+  if (base && typeof base === "object" && !Array.isArray(base) && typeof tr === "object")
+    return Object.fromEntries(
+      Object.entries(base as Record<string, unknown>).map(([k, v]) => [
+        k,
+        overlay(v, (tr as Record<string, unknown>)[k]),
+      ]),
+    );
+  return typeof tr === typeof base ? tr : base;
+}
+
+function readData(file: string): unknown {
   const raw = readFileSync(path.join(ROOT, file), "utf8");
-  const data = file.endsWith(".json") ? JSON.parse(raw) : parse(raw);
+  return file.endsWith(".json") ? JSON.parse(raw) : parse(raw);
+}
+
+/**
+ * Lit et valide un fichier de contenu (YAML ou JSON). Mis en cache en production. Pour une autre
+ * langue que le français, `content/i18n/<langue>/<fichier>` (s'il existe) remplace les textes ;
+ * identifiants, chiffres et pondérations restent ceux du fichier français.
+ */
+function load<T>(file: string, schema: z.ZodType<T>, locale: Locale = "fr"): T {
+  const key = `${locale}:${file}`;
+  if (process.env.NODE_ENV === "production" && cache.has(key)) return cache.get(key) as T;
+  let data = readData(file);
+  const trFile = path.join("i18n", locale, file);
+  if (locale !== "fr" && existsSync(path.join(ROOT, trFile)))
+    data = overlay(data, readData(trFile));
   const parsed = schema.safeParse(data);
   if (!parsed.success)
     throw new Error(
       `Contenu invalide (${file}) : ${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`,
     );
-  const data2 = deepFrenchSpacing(parsed.data);
-  cache.set(file, data2);
-  return data2;
+  // Espaces insécables avant « : ; ! ? » : règle typographique française uniquement.
+  const result = locale === "fr" ? deepFrenchSpacing(parsed.data) : parsed.data;
+  cache.set(key, result);
+  return result;
 }
 
 import {
@@ -89,8 +117,8 @@ const diagnosticSchema = z.object({
 });
 export type DiagnosticQuestion = z.infer<typeof diagnosticSchema>["questions"][number];
 
-export function getDiagnostic() {
-  return load("diagnostic.yaml", diagnosticSchema);
+export function getDiagnostic(locale: Locale = "fr") {
+  return load("diagnostic.yaml", diagnosticSchema, locale);
 }
 
 const planSchema = z.object({
@@ -112,8 +140,8 @@ const planSchema = z.object({
 export type PlansFile = z.infer<typeof planSchema>;
 export type Plan = PlansFile["plans"][number];
 
-export function getPlans(): PlansFile {
-  return load("plans.yaml", planSchema);
+export function getPlans(locale: Locale = "fr"): PlansFile {
+  return load("plans.yaml", planSchema, locale);
 }
 
 const statsSchema = z.object({
@@ -132,8 +160,8 @@ const statsSchema = z.object({
 });
 export type Stat = z.infer<typeof statsSchema>["items"][number];
 
-export function getStats(): Stat[] {
-  return load("stats.json", statsSchema).items;
+export function getStats(locale: Locale = "fr"): Stat[] {
+  return load("stats.json", statsSchema, locale).items;
 }
 
 const calendarSchema = z.object({
@@ -173,15 +201,15 @@ const sectorSchema = z.object({
 });
 export type Sector = z.infer<typeof sectorSchema>;
 
-export function getSectors(): Sector[] {
+export function getSectors(locale: Locale = "fr"): Sector[] {
   const files = readdirSync(path.join(ROOT, "sectors")).filter((f) => f.endsWith(".yaml"));
   return files
-    .map((f) => load(`sectors/${f}`, sectorSchema))
+    .map((f) => load(`sectors/${f}`, sectorSchema, locale))
     .sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name, "fr"));
 }
 
-export function getSector(slug: string): Sector | undefined {
-  return getSectors().find((s) => s.slug === slug);
+export function getSector(slug: string, locale: Locale = "fr"): Sector | undefined {
+  return getSectors(locale).find((s) => s.slug === slug);
 }
 
 /** Référentiels par domaine (content/referentials/*.yaml), dans l'ordre canonique des domaines. */

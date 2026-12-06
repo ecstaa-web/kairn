@@ -1,0 +1,13 @@
+name: "Edilizia"
+title: "La conformità in edilizia, posata pietra dopo pietra"
+lead: "Stati di avanzamento lavori, subappalti a cascata, committenti esigenti. Kairn ti dice cosa manca e ti aiuta a dimostrarlo."
+stakes:
+  - title: "Le fatture cambiano forma"
+    text: "Anche gli stati di avanzamento e le ritenute di garanzia passano dalla fatturazione elettronica. Meglio verificare che il software sia pronto."
+  - title: "I committenti chiedono prove"
+    text: "I grandi clienti chiedono sempre più spesso attestazioni di sicurezza ai subappaltatori. Una pagina di fiducia risponde con un link."
+  - title: "Cantieri connessi, quindi esposti"
+    text: "Tablet di cantiere, accessi remoti, caselle condivise: ogni account senza autenticazione a due fattori è una porta aperta."
+testimonial:
+  quote: "Sapevamo di essere in ritardo sulla fattura elettronica. In un mese avevamo un piano e le prime prove."
+  author: "Claude L., titolare di un'impresa di opere strutturali (testimonianza fittizia)"

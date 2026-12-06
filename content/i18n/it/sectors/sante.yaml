@@ -1,0 +1,10 @@
+name: "Sanità e socio-sanitario"
+title: "Dati sensibili, un obbligo di prova"
+lead: "Dati sanitari, continuità delle cure, strutture spesso colpite dai ransomware. Kairn struttura il tuo percorso di conformità."
+stakes:
+  - title: "Dati sanitari"
+    text: "Sono dati sensibili ai sensi del GDPR, con obblighi rafforzati di hosting e di accesso."
+  - title: "La continuità prima di tutto"
+    text: "Un incidente può interrompere l'assistenza. Il piano di continuità si prepara prima, non durante."
+  - title: "La NIS2 all'orizzonte"
+    text: "Una parte del settore sanitario rientra nella NIS2. Verifica la tua situazione, a titolo indicativo finché la legge non è promulgata."

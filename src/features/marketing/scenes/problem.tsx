@@ -4,21 +4,27 @@ import { useEffect, useRef } from "react";
 import { Counter } from "@/design-system/components/counter";
 import { useMotionPreference } from "@/design-system/motion/preference";
 import type { Stat } from "@/content/load";
+import { useIntlLocale, useT } from "@/i18n/client";
+import { Reveal } from "@/features/marketing/motion-kit";
 
-const LAYERS = [
-  { words: ["Facture électronique", "e-reporting"], speed: -120, cls: "text-fg/[0.07]" },
-  { words: ["Rançongiciel", "Hameçonnage"], speed: 80, cls: "text-crit/[0.10]" },
-  { words: ["RGPD", "NIS2", "Amendes"], speed: -40, cls: "text-accent/[0.10]" },
+const LAYER_STYLE = [
+  { speed: -120, cls: "text-fg/[0.07]" },
+  { speed: 80, cls: "text-crit/[0.10]" },
+  { speed: -40, cls: "text-accent/[0.10]" },
 ];
 
-function formatStat(s: Stat): (n: number) => string {
-  return (n) => `${Math.round(n).toLocaleString("fr-FR")}${s.unit ? ` ${s.unit}` : ""}`;
+function formatStat(s: Stat, intl: string): (n: number) => string {
+  return (n) => `${Math.round(n).toLocaleString(intl)}${s.unit ? ` ${s.unit}` : ""}`;
 }
 
 /** Scène 2 : le problème. Les obligations s'empilent en parallaxe derrière des chiffres sourcés. */
 export function Problem({ stats }: { stats: Stat[] }) {
   const root = useRef<HTMLElement>(null);
   const { reduced } = useMotionPreference();
+  const t = useT();
+  const p = t.home.problem;
+  const intl = useIntlLocale();
+  const LAYERS = p.layers.map((words, i) => ({ words, ...LAYER_STYLE[i]! }));
 
   useEffect(() => {
     const el = root.current;
@@ -81,32 +87,28 @@ export function Problem({ stats }: { stats: Stat[] }) {
       </div>
       <div className="container-k relative">
         <h2 id="problem-title" className="text-h1 max-w-[16ch]">
-          Les obligations s&apos;empilent. Les attaques aussi.
+          {p.title}
         </h2>
-        <p className="text-lead mt-6 max-w-[38rem]">
-          Une PME n&apos;a ni juriste ni responsable sécurité à temps plein. Pourtant, c&apos;est
-          elle que visent les attaquants, et c&apos;est à elle que s&apos;appliquent les nouvelles
-          règles.
-        </p>
+        <p className="text-lead mt-6 max-w-[38rem]">{p.lead}</p>
         <dl className="bg-border mt-16 grid gap-px overflow-hidden rounded-[var(--radius-scene)] sm:grid-cols-3">
-          {shown.map((s) => (
-            <div key={s.key} className="bg-bg/85 p-7 backdrop-blur-sm sm:p-9">
+          {shown.map((s, i) => (
+            <Reveal key={s.key} delay={i * 0.12} className="bg-bg/85 p-7 backdrop-blur-sm sm:p-9">
               <dt className="sr-only">{s.label}</dt>
               <dd>
                 <span className="block text-[clamp(2.75rem,5vw,4.25rem)] leading-none font-[680] tracking-[-0.05em] [font-stretch:115%]">
-                  <Counter value={s.value} durationS={1.2} format={formatStat(s)} />
+                  <Counter value={s.value} durationS={1.2} format={formatStat(s, intl)} />
                 </span>
                 <span className="text-fg-muted mt-4 block text-[0.9375rem] leading-relaxed">
                   {s.label}
                 </span>
               </dd>
-            </div>
+            </Reveal>
           ))}
         </dl>
         <ol className="text-fg-subtle mt-6 grid gap-1 text-[0.8125rem]">
           {shown.map((s) => (
             <li key={s.key}>
-              Source :{" "}
+              {p.source}{" "}
               <a
                 href={s.url}
                 className="hover:text-fg underline decoration-dotted underline-offset-2"
@@ -115,10 +117,10 @@ export function Problem({ stats }: { stats: Stat[] }) {
               >
                 {s.source}
               </a>{" "}
-              (publié le{" "}
-              {new Date(s.publishedAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })},
-              relevé le{" "}
-              {new Date(s.retrievedAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}).
+              ({p.published}{" "}
+              {new Date(s.publishedAt).toLocaleDateString(intl, { timeZone: "Europe/Paris" })},{" "}
+              {p.retrieved}{" "}
+              {new Date(s.retrievedAt).toLocaleDateString(intl, { timeZone: "Europe/Paris" })}).
             </li>
           ))}
         </ol>

@@ -10,15 +10,22 @@ import { Proof } from "@/features/marketing/scenes/proof";
 import { Offers } from "@/features/marketing/scenes/offers";
 import { DiagnosticTeaser } from "@/features/marketing/scenes/diagnostic-teaser";
 import { FinalCall } from "@/features/marketing/scenes/final";
+import { Gallery } from "@/features/marketing/scenes/gallery";
+import { Manifesto, TopicsMarquee } from "@/features/marketing/scenes/interludes";
+import { getLocale, getT } from "@/i18n/server";
 import { company } from "@/config/company";
 
-export const metadata: Metadata = {
-  title: { absolute: `${company.productName} · ${company.baseline}` },
-  description: company.promise,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: { absolute: `${company.productName} · ${t.company.baseline}` },
+    description: t.company.promise,
+  };
+}
 
-export default function HomePage() {
-  const diagnostic = getDiagnostic();
+export default async function HomePage() {
+  const locale = await getLocale();
+  const diagnostic = getDiagnostic(locale);
   return (
     // Chaque scène est une frontière Suspense : React hydrate scène par scène et rend la main
     // au navigateur entre deux (hydratation sélective), au lieu d'une longue tâche unique.
@@ -26,9 +33,11 @@ export default function HomePage() {
       <Suspense>
         <Hero />
       </Suspense>
+      <TopicsMarquee />
       <Suspense>
-        <Problem stats={getStats()} />
+        <Problem stats={getStats(locale)} />
       </Suspense>
+      <Manifesto />
       <Suspense>
         <Method />
       </Suspense>
@@ -39,10 +48,13 @@ export default function HomePage() {
         <Product />
       </Suspense>
       <Suspense>
-        <Proof sectors={getSectors()} />
+        <Gallery />
       </Suspense>
       <Suspense>
-        <Offers plans={getPlans()} />
+        <Proof sectors={getSectors(locale)} />
+      </Suspense>
+      <Suspense>
+        <Offers plans={getPlans(locale)} />
       </Suspense>
       <Suspense>
         <DiagnosticTeaser

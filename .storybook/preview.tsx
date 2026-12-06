@@ -46,7 +46,7 @@ export default definePreview({
         root.classList.add(monaSans.variable, mono.variable);
       }, [theme, motion]);
       return (
-        <Providers key={motion} motion={motion} sound={false}>
+        <Providers key={motion} motion={motion} sound={false} locale="fr">
           <div
             style={{
               padding: 32,

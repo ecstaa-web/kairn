@@ -97,7 +97,7 @@
   --radius-pill: 999px;
 
   /* Espacement (base 4) */
-  --space-section: clamp(6rem, 14vh, 12rem);
+  --space-section: clamp(4.5rem, 10vh, 8rem);
   --gutter: clamp(16px, 2vw, 32px);
   --container: 1240px;
   --container-wide: 1360px;

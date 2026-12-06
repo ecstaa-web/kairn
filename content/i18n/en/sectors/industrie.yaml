@@ -1,0 +1,13 @@
+name: "Manufacturing"
+title: "A plant that runs, evidence that follows"
+lead: "Connected machines, supply chains, clients subject to NIS2. Kairn turns your industrial SME's cybersecurity into a concrete action plan."
+stakes:
+  - title: "Your clients may fall under NIS2"
+    text: "Even if you are not directly covered, your clients will ask you for security guarantees."
+  - title: "Downtime is expensive"
+    text: "Ransomware can halt production for weeks. Offline backups and network segmentation limit the impact."
+  - title: "Suppliers to invoice differently"
+    text: "E-invoicing affects your purchases too: every supplier will need to send you structured invoices."
+testimonial:
+  quote: "The action plan fit on one page. The board finally understood where we stood."
+  author: "Yanis G., CEO of a precision engineering SME (fictional testimonial)"
