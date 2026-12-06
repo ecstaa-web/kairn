@@ -33,6 +33,7 @@ import {
   UserCog,
   BadgeCheck,
 } from "lucide-react";
+import { useTheme } from "@/design-system/components/theme-toggle";
 import { Logo } from "@/features/marketing/logo";
 import { Sheet, SheetContent, SheetTrigger } from "@/design-system/components/overlay";
 import { useMotionPreference } from "@/design-system/motion/preference";
@@ -222,7 +223,7 @@ function OrgSwitcher({
 
 function UserMenu({ user, theme: initialTheme, logout }: Pick<Props, "user" | "theme" | "logout">) {
   const { preference, setPreference, soundEnabled, setSoundEnabled } = useMotionPreference();
-  const [theme, setTheme] = useState(initialTheme);
+  const theme = useTheme(initialTheme);
   const initials = user.name
     .split(/\s+/)
     .map((p) => p[0])
@@ -233,7 +234,6 @@ function UserMenu({ user, theme: initialTheme, logout }: Pick<Props, "user" | "t
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     document.cookie = `kairn_theme=${next}; path=/; max-age=31536000; samesite=lax`;
-    setTheme(next);
   };
   const item =
     "data-[highlighted]:bg-surface-2 flex cursor-default items-center gap-2.5 rounded-[9px] px-2.5 py-2 text-[0.875rem] outline-none";

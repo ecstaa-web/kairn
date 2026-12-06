@@ -301,3 +301,9 @@ publiquement. Une preuve qui expire ou qui est supprimée disparaît d'elle-mêm
 une « auto-évaluation ». Par défaut, la page n'est pas indexée par les moteurs de recherche.
 L'adresse combine le nom de l'entreprise et un suffixe aléatoire. On peut la changer, et
 l'ancienne cesse aussitôt de répondre. Le retrait de la page rend une erreur 404.
+
+## D-042 — Thème : choix mémorisé, sinon réglage du système
+
+Un thème choisi par l'utilisateur est mémorisé dans le cookie `kairn_theme` et rendu côté serveur, donc sans flash. Sans choix enregistré, un petit script en ligne protégé par le nonce CSP applique le thème clair si le système le demande, avant le premier rendu. Les bascules (site public et menu de l'application) lisent l'état réel du document.
+
+Sur la vitrine, Lenis passe en interpolation douce (`lerp`) au lieu d'une durée fixe. Les ancres internes défilent en glissant, et le logo remonte en haut de page en glissant. Tout cela est désactivé en mouvement réduit et au tactile, où le défilement natif est meilleur.

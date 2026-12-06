@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { company } from "@/config/company";
 import { monaSans, mono } from "@/design-system/fonts";
 import { Providers } from "@/design-system/providers";
@@ -32,7 +32,9 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const store = await cookies();
-  const theme = store.get("kairn_theme")?.value === "light" ? "light" : "dark";
+  const saved = store.get("kairn_theme")?.value;
+  const theme = saved === "light" ? "light" : "dark";
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const motion = store.get("kairn_motion")?.value === "reduced" ? "reduced" : "auto";
   const sound = store.get("kairn_sound")?.value === "on";
   return (
@@ -43,6 +45,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${monaSans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {saved ? null : (
+          // Aucun choix enregistré : suivre le réglage du système avant le premier rendu (pas de flash).
+          <script
+            nonce={nonce}
+            dangerouslySetInnerHTML={{
+              __html: `if(matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.dataset.theme="light"`,
+            }}
+          />
+        )}
+      </head>
       <body className="grain">
         <a href="#contenu" className="skip-link">
           Aller au contenu
