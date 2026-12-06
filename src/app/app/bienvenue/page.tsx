@@ -15,6 +15,8 @@ export const metadata: Metadata = { title: "Bienvenue" };
 /** Accueil des comptes sans organisation, selon leur rôle plateforme. */
 const PLATFORM_HOME: Partial<Record<string, string>> = {
   PRESCRIBER: "/app/partenaire",
+  CONSULTANT: "/app/portefeuille",
+  SUPER_ADMIN: "/app/admin",
 };
 
 export default async function WelcomePage() {

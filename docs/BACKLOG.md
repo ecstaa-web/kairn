@@ -62,7 +62,8 @@ Statuts : ☐ à faire · ◐ en cours · ☑ fait (vérifié par exécution).
 
 ## Phase 6 — Pilotage et fidélisation
 
-- ☐ **P1** Tableaux de bord consultant (portefeuille, clients à risque) et admin (MRR, churn, entonnoir, secteurs, prescripteurs).
+- ☑ **P1** Tableaux de bord consultant (portefeuille, clients à risque) et admin (MRR, churn, entonnoir, secteurs, prescripteurs).
+  `/app/portefeuille` (clients assignés, motifs de vigilance explicites, ouverture de l'espace client) et `/app/admin` (MRR/ARR, panier moyen, churn 30 j, MRR sur 12 mois, entonnoir 90 j, secteurs, prescripteurs). Tests API (5) et E2E.
 - ☐ **P2** Administration des référentiels (import/export, versionnage, publication), modèles d'emails, offres, utilisateurs, journal d'audit.
 - ☐ **P3** Trust Center publiable avec sélection fine, badge « Kairn Vérifié », révocable.
 - ☐ **P4** Palette Cmd/Ctrl+K, raccourcis affichés.

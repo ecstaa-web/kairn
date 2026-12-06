@@ -50,6 +50,13 @@ test("l'administrateur (2FA) pilote le CRM : colonnes, déplacement, fiche et re
   await page.getByRole("button", { name: "Vérifier" }).click();
   await page.waitForURL(/:\d+\/app/);
 
+  await page.goto("/app/admin");
+  await expect(page.getByRole("heading", { name: "Pilotage." })).toBeVisible();
+  await expect(page.getByText("MRR (HT)")).toBeVisible();
+  await expect(page.getByRole("list", { name: /MRR mensuel/ }).getByRole("listitem")).toHaveCount(
+    12,
+  );
+
   await page.goto("/app/crm");
   await expect(page.getByRole("heading", { name: "Prospects." })).toBeVisible();
   await expect(page.getByRole("region", { name: /^Nouveau, \d+ prospects?$/ })).toBeVisible();
@@ -68,4 +75,33 @@ test("l'administrateur (2FA) pilote le CRM : colonnes, déplacement, fiche et re
   await page.getByRole("link", { name: "Registre des consentements" }).click();
   await page.waitForURL(/consentements/);
   await expect(page.getByText(/imprimerie-faure\.example/).first()).toBeVisible();
+});
+
+test("le consultant voit son portefeuille, les clients fragiles d'abord, et ouvre un espace client", async ({
+  page,
+}) => {
+  await login(page, "consultant@kairn.example");
+  await page.waitForURL(/double-authentification/);
+  if (await page.getByText(/vient d'être utilisé/).isVisible()) {
+    await page.waitForTimeout(31_000);
+    await page.reload();
+  }
+  const code = await page.locator("strong.font-mono").innerText();
+  await page.getByLabel("Code de votre application d'authentification").fill(code);
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await page.waitForURL(/:\d+\/app/);
+
+  await page.goto("/app/portefeuille");
+  await expect(page.getByRole("heading", { name: "Portefeuille." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Batisud Construction" })).toBeVisible();
+  // Mécanova n'est pas dans son portefeuille.
+  await expect(page.getByRole("heading", { name: /Mécanova/ })).toHaveCount(0);
+  // Le tableau de bord administrateur lui est fermé.
+  await page.goto("/app/admin");
+  await expect(page.getByRole("heading", { name: "Pilotage." })).toHaveCount(0);
+
+  await page.goto("/app/portefeuille");
+  await page.getByRole("button", { name: "Ouvrir l'espace de ComptaPro Conseil" }).click();
+  await page.waitForURL(/:\d+\/app$/);
+  await expect(page.getByText("ComptaPro Conseil").first()).toBeVisible();
 });

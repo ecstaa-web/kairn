@@ -20,7 +20,9 @@ export function Card({ className, spotlight, glass, as: As = "div", ...props }: 
   return (
     <As
       className={cn(
-        "rounded-[var(--radius-panel)] p-5 sm:p-6",
+        "rounded-[var(--radius-panel)]",
+        // `p-0` doit annuler aussi le padding responsive (tailwind-merge ne retire pas `sm:p-6`).
+        !/(^|\s)p-0(\s|$)/.test(className ?? "") && "p-5 sm:p-6",
         glass ? "glass" : "bg-surface-1 shadow-1",
         withSpot && "spotlight",
         className,

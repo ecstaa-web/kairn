@@ -262,3 +262,21 @@ le secret public de démo (`src/config/demo.ts`). Les contrôles restent entiers
 (la page indique d'attendre le code suivant), limitation de débit, verrouillage. Hors démo,
 rien de tout cela n'est rendu. Le seed de démo est idempotent et rejoué à chaque déploiement
 pour ajouter les nouvelles données fictives sans toucher à l'existant.
+
+## D-037 Indicateurs de pilotage : définitions
+
+MRR = somme des équivalents mensuels HT (`planPricing`, annuel lissé sur 12 mois) des
+abonnements `ACTIVE` et `PAST_DUE` : un impayé en relance reste dû. L'historique est recalculé à
+chaque fin de mois ; faute de date de résiliation dédiée, un abonnement résilié est réputé actif
+jusqu'à sa dernière mise à jour (approximation acceptable tant que rien d'autre ne modifie un
+abonnement résilié ; une colonne `canceledAt` sera ajoutée avec Stripe en réel). Churn logo
+30 jours = résiliations de la période / abonnés facturés au début de la période. Graphiques :
+une série, une teinte (accent), valeur au survol et au focus, tableau équivalent (D-038 pour le
+reste du design des données).
+
+## D-038 Portefeuille : vigilance explicable
+
+Un client remonte en tête s'il cumule des motifs simples et affichés tels quels : impayé ou
+lecture seule, score < 50, au moins 3 actions en retard, action bloquée, preuve expirée, aucune
+activité (fil métier ou recalcul de score) depuis 30 jours. Pas de score de risque opaque : le
+consultant voit toujours pourquoi.

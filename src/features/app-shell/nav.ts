@@ -47,5 +47,12 @@ export const PLATFORM_NAV: readonly NavItem[] = [
     permission: "referral:read",
     roles: ["PRESCRIBER"],
   },
+  {
+    key: "portfolio",
+    href: "/app/portefeuille",
+    label: "Portefeuille",
+    permission: "portfolio:read",
+  },
+  { key: "metrics", href: "/app/admin", label: "Pilotage", permission: "admin:metrics" },
   { key: "crm", href: "/app/crm", label: "Prospects", permission: "crm:manage" },
 ];
