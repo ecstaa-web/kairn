@@ -12,10 +12,17 @@ import { completeOnboardingAction } from "./actions";
 
 export const metadata: Metadata = { title: "Bienvenue" };
 
+/** Accueil des comptes sans organisation, selon leur rôle plateforme. */
+const PLATFORM_HOME: Partial<Record<string, string>> = {
+  PRESCRIBER: "/app/partenaire",
+};
+
 export default async function WelcomePage() {
   const session = await requireUser();
   const ctx = await getCtx();
   if (!ctx) {
+    const home = PLATFORM_HOME[session.user.platformRole ?? "CLIENT_OWNER"];
+    if (home) redirect(home);
     // Compte sans organisation (prescripteur, consultant sans portefeuille…).
     return (
       <div className="mx-auto max-w-[620px] py-16">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { AppShell } from "@/features/app-shell/app-shell";
-import { NAV } from "@/features/app-shell/nav";
+import { NAV, PLATFORM_NAV } from "@/features/app-shell/nav";
 import { accessibleOrganizations, getCtx, requireUser } from "@/server/auth/context";
 import { can, ROLE_LABELS } from "@/server/rbac";
 import { logoutAction } from "@/app/(auth)/actions";
@@ -21,6 +21,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     cookies(),
   ]);
   const nav = ctx ? NAV.filter((n) => can(ctx.role, n.permission)) : [];
+  const platformRole = session.user.platformRole;
+  const platformNav = PLATFORM_NAV.filter(
+    (n) =>
+      can(platformRole, n.permission) &&
+      (!n.roles || (platformRole !== null && n.roles.includes(platformRole))),
+  );
   const subscription = ctx
     ? await ctx.tdb.subscription.findFirst({ select: { status: true } })
     : null;
@@ -37,6 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       roleLabel={ctx ? ROLE_LABELS[ctx.role] : null}
       orgs={orgs.map((o) => ({ id: o.id, name: o.name }))}
       nav={nav}
+      platformNav={platformNav}
       theme={store.get("kairn_theme")?.value === "light" ? "light" : "dark"}
       switchOrg={switchOrgAction}
       logout={logoutAction}

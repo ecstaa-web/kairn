@@ -78,3 +78,18 @@ Worker ↔ SMTP · visiteurs anonymes ↔ pages publiques (vitrine, diagnostic, 
   antivirus, changement d'organisation active ; chaîne vérifiable (D-027).
 - **Limitation de débit** : la connexion est limitée à 5 tentatives par email et 10 par IP sur
   15 minutes ; nos propres scripts de capture s'y heurtent, c'est voulu.
+
+## Revenus (phase 5)
+
+- **Webhooks Stripe** : signature vérifiée sur le corps brut, horodatage borné, idempotence par
+  `StripeEvent` (D-028) ; aucune clé réelle dans le dépôt ni dans la démo.
+- **Prescripteurs** : cookie d'attribution signé (D-033), rôle sans organisation contrôlé par
+  `requirePlatform` / `assertPlatform` ; aucune requête de conformité n'est faite pour un client
+  sans consentement actif (D-034). Export CSV journalisé, paramètre `mois` validé.
+- **Lien `/p/CODE`** : `Referrer-Policy: no-referrer`, `Cache-Control: private, no-store`,
+  redirection 303 vers l'accueil ; code inconnu → aucun cookie.
+- **CRM** : réservé au super-administrateur (2FA obligatoire) ; import limité à 2 Mo et
+  2 000 lignes, validé ligne à ligne ; liste de suppression respectée ; chaque déplacement et
+  note est journalisé.
+- **Mode démo** : code TOTP affiché seulement pour le secret public de démo (D-036) ; la démo
+  n'héberge que des données fictives (`.example`).

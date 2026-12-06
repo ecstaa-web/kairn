@@ -1,8 +1,31 @@
 import type { Permission } from "@/server/rbac";
 
-export type NavKey = "cockpit" | "audit" | "plan" | "evidence" | "reports" | "team" | "billing";
+import type { Role } from "@/generated/prisma/enums";
 
-export type NavItem = { key: NavKey; href: string; label: string; permission: Permission };
+export type NavKey =
+  | "cockpit"
+  | "audit"
+  | "plan"
+  | "evidence"
+  | "reports"
+  | "team"
+  | "billing"
+  | "partner"
+  | "portfolio"
+  | "metrics"
+  | "crm"
+  | "referentials"
+  | "templates"
+  | "journal";
+
+export type NavItem = {
+  key: NavKey;
+  href: string;
+  label: string;
+  permission: Permission;
+  /** Restreint l'entrée à certains rôles plateforme (ex. espace partenaire : prescripteurs seuls). */
+  roles?: readonly Role[];
+};
 
 /** Navigation de l'application ; chaque entrée n'apparaît que si le rôle a la permission (contrôle serveur en plus). */
 export const NAV: readonly NavItem[] = [
@@ -13,4 +36,16 @@ export const NAV: readonly NavItem[] = [
   { key: "reports", href: "/app/rapports", label: "Rapports", permission: "reports:read" },
   { key: "team", href: "/app/equipe", label: "Équipe", permission: "members:read" },
   { key: "billing", href: "/app/abonnement", label: "Abonnement", permission: "billing:read" },
+];
+
+/** Espaces Kairn (rôle plateforme du compte, indépendants de l'organisation active). */
+export const PLATFORM_NAV: readonly NavItem[] = [
+  {
+    key: "partner",
+    href: "/app/partenaire",
+    label: "Espace partenaire",
+    permission: "referral:read",
+    roles: ["PRESCRIBER"],
+  },
+  { key: "crm", href: "/app/crm", label: "Prospects", permission: "crm:manage" },
 ];

@@ -597,6 +597,7 @@ function KanbanView({
 
   return (
     <DndContext
+      id="plan-kanban"
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))}

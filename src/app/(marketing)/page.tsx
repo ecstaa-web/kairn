@@ -13,7 +13,7 @@ import { FinalCall } from "@/features/marketing/scenes/final";
 import { company } from "@/config/company";
 
 export const metadata: Metadata = {
-  title: `${company.productName} · ${company.baseline}`,
+  title: { absolute: `${company.productName} · ${company.baseline}` },
   description: company.promise,
 };
 
@@ -23,15 +23,36 @@ export default function HomePage() {
     // Chaque scène est une frontière Suspense : React hydrate scène par scène et rend la main
     // au navigateur entre deux (hydratation sélective), au lieu d'une longue tâche unique.
     <>
-      <Suspense><Hero /></Suspense>
-      <Suspense><Problem stats={getStats()} /></Suspense>
-      <Suspense><Method /></Suspense>
-      <Suspense><ScoreScene /></Suspense>
-      <Suspense><Product /></Suspense>
-      <Suspense><Proof sectors={getSectors()} /></Suspense>
-      <Suspense><Offers plans={getPlans()} /></Suspense>
-      <Suspense><DiagnosticTeaser sample={diagnostic.questions[0]!.text} total={diagnostic.questions.length} /></Suspense>
-      <Suspense><FinalCall /></Suspense>
+      <Suspense>
+        <Hero />
+      </Suspense>
+      <Suspense>
+        <Problem stats={getStats()} />
+      </Suspense>
+      <Suspense>
+        <Method />
+      </Suspense>
+      <Suspense>
+        <ScoreScene />
+      </Suspense>
+      <Suspense>
+        <Product />
+      </Suspense>
+      <Suspense>
+        <Proof sectors={getSectors()} />
+      </Suspense>
+      <Suspense>
+        <Offers plans={getPlans()} />
+      </Suspense>
+      <Suspense>
+        <DiagnosticTeaser
+          sample={diagnostic.questions[0]!.text}
+          total={diagnostic.questions.length}
+        />
+      </Suspense>
+      <Suspense>
+        <FinalCall />
+      </Suspense>
     </>
   );
 }

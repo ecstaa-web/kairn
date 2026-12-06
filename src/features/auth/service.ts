@@ -1,3 +1,4 @@
+import { attachReferral } from "@/features/referral/service";
 import "server-only";
 import { z } from "zod";
 import { db } from "@/server/db";
@@ -57,6 +58,7 @@ export const signupSchema = z.object({
 export async function signup(
   raw: unknown,
   ipHash: string | null,
+  clickReferralId: string | null = null,
 ): Promise<ServiceResult<{ userId: string; organizationId: string }>> {
   const rl = await rateLimit(
     `signup:${ipHash ?? "unknown"}`,
@@ -80,20 +82,17 @@ export async function signup(
         "Impossible de créer ce compte. Si votre entreprise ou votre adresse est déjà inscrite, connectez-vous ou demandez une invitation à votre dirigeant.",
     };
 
-  const prescriber = input.prescriberCode
-    ? await db.prescriber.findUnique({ where: { code: input.prescriberCode } })
-    : null;
   const passwordHash = await hashPassword(input.password);
 
   const { user, org } = await db.$transaction(async (tx) => {
     const user = await tx.user.create({
       data: { email: input.email, name: input.name, passwordHash },
     });
-    const referral = prescriber
-      ? await tx.referral.create({
-          data: { prescriberId: prescriber.id, leadEmail: input.email, status: "SIGNED_UP" },
-        })
-      : null;
+    const referral = await attachReferral(tx, {
+      code: input.prescriberCode,
+      clickReferralId,
+      email: input.email,
+    });
     const org = await tx.organization.create({
       data: {
         name: input.company,
@@ -133,7 +132,7 @@ export async function signup(
         targetType: "Organization",
         targetId: org.id,
         ipHash,
-        metadata: { plan: input.plan ?? null, prescriber: prescriber?.code ?? null },
+        metadata: { plan: input.plan ?? null, prescriber: referral?.code ?? null },
       },
       tx,
     );

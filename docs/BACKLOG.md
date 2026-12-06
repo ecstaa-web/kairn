@@ -55,8 +55,10 @@ Statuts : ☐ à faire · ◐ en cours · ☑ fait (vérifié par exécution).
   Signatures générées localement avec l'outil officiel du SDK ; corps modifié, signature absente ou horodatage ancien refusés.
 - ☑ **R3** Échec de paiement → relances → suspension douce (lecture seule) après délai paramétrable.
   J0, J+3, J+7 puis lecture seule à J+14 (`src/features/billing/dunning.ts`) ; aucune donnée supprimée.
-- ☐ **R4** Prescripteurs : lien de parrainage, attribution, commissions, export CSV mensuel, aucun accès aux données de conformité sans consentement tracé.
-- ☐ **R5** CRM : pipeline 6 étapes, import CSV, séquence d'emails, désinscription fonctionnelle, registre des consentements.
+- ☑ **R4** Prescripteurs : lien de parrainage, attribution, commissions, export CSV mensuel, aucun accès aux données de conformité sans consentement tracé.
+  `/p/CODE` pose un cookie signé 90 jours ; l'inscription rattache la trace du clic. Espace partenaire, export CSV (toutes périodes ou `?mois=AAAA-MM`). Le score n'apparaît qu'avec un consentement actif, accordé ou retiré par le dirigeant depuis « Équipe » (tracé dans `Consent` + journal d'audit). Tests API (7) et E2E (2).
+- ☑ **R5** CRM : pipeline 6 étapes, import CSV, séquence d'emails, désinscription fonctionnelle, registre des consentements.
+  Kanban glisser-déposer (avec sélecteur accessible au clavier), fiche prospect (notes, relance), import CSV `;` ou `,` (2 000 lignes, opt-in seulement sur « oui » explicite), séquence J+2/J+6/J+13 réservée aux opt-in non désinscrits, registre exportable. Tests unitaires, API (6) et E2E (1). Envoi réel non exécuté : transport `log` en démo.
 
 ## Phase 6 — Pilotage et fidélisation
 

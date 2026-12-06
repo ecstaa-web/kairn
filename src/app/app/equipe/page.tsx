@@ -4,13 +4,20 @@ import { allowed } from "@/server/auth/guard";
 import { listTeam } from "@/features/team/service";
 import { TeamManager } from "@/features/team/team-manager";
 import { ROLE_LABELS } from "@/server/rbac";
-import { inviteAction, removeMemberAction, revokeInvitationAction } from "./actions";
+import { getSharing } from "@/features/referral/service";
+import { SharingCard } from "@/features/referral/ui/sharing-card";
+import {
+  inviteAction,
+  removeMemberAction,
+  revokeInvitationAction,
+  setSharingAction,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Équipe" };
 
 export default async function TeamPage() {
   const ctx = await requireCtx("members:read");
-  const { members, invitations } = await listTeam(ctx);
+  const [{ members, invitations }, sharing] = await Promise.all([listTeam(ctx), getSharing(ctx)]);
   return (
     <div className="mx-auto max-w-[1240px]">
       <header className="mb-8">
@@ -39,6 +46,16 @@ export default async function TeamPage() {
         revoke={revokeInvitationAction}
         remove={removeMemberAction}
       />
+      {sharing ? (
+        <section aria-labelledby="partage-titre" className="mt-8">
+          <SharingCard
+            firmName={sharing.firmName}
+            grantedAt={sharing.grantedAt?.toISOString() ?? null}
+            canManage={allowed(ctx, "sharing:manage")}
+            update={setSharingAction}
+          />
+        </section>
+      ) : null}
     </div>
   );
 }

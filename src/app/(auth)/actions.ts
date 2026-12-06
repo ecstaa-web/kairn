@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authenticate } from "@/server/auth/authenticate";
@@ -20,6 +20,7 @@ import {
   verifySessionTotp,
 } from "@/features/auth/service";
 import { acceptInvitation } from "@/features/team/service";
+import { REFERRAL_COOKIE, verifyReferralCookie } from "@/features/referral/service";
 import { db } from "@/server/db";
 
 export type FormState =
@@ -122,6 +123,7 @@ export async function signupAction(_: FormState, form: FormData): Promise<FormSt
       prescriberCode: values.ref || undefined,
     },
     ipHash,
+    verifyReferralCookie((await cookies()).get(REFERRAL_COOKIE)?.value),
   );
   if (!res.ok) return { error: res.error, fields: res.fields, values };
   const { token, expiresAt } = await createSessionRecord({

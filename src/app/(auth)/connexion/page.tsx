@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { LoginForm } from "@/features/auth/forms";
 import { getSession } from "@/server/auth/session";
 import { mfaRequirement } from "@/server/auth/authenticate";
+import { env } from "@/config/env";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/config/demo";
+import { DemoAccounts } from "@/features/demo/demo-accounts";
 
 export const metadata: Metadata = { title: "Connexion · Kairn", robots: { index: false } };
 
@@ -34,6 +37,7 @@ export default async function LoginPage({
           Commencer par le diagnostic gratuit
         </Link>
       </p>
+      {env().DEMO_MODE ? <DemoAccounts accounts={DEMO_ACCOUNTS} password={DEMO_PASSWORD} /> : null}
     </>
   );
 }

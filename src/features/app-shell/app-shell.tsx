@@ -23,6 +23,13 @@ import {
   VolumeX,
   Waves,
   CreditCard,
+  Handshake,
+  Briefcase,
+  LineChart,
+  Contact,
+  Library,
+  Mail,
+  ScrollText,
 } from "lucide-react";
 import { Logo } from "@/features/marketing/logo";
 import { Sheet, SheetContent, SheetTrigger } from "@/design-system/components/overlay";
@@ -39,6 +46,13 @@ const ICONS: Record<NavKey, typeof Gauge> = {
   reports: FileText,
   team: Users,
   billing: CreditCard,
+  partner: Handshake,
+  portfolio: Briefcase,
+  metrics: LineChart,
+  crm: Contact,
+  referentials: Library,
+  templates: Mail,
+  journal: ScrollText,
 };
 
 export type ShellOrg = { id: string; name: string };
@@ -49,6 +63,7 @@ type Props = {
   roleLabel: string | null;
   orgs: ShellOrg[];
   nav: NavItem[];
+  platformNav?: NavItem[];
   theme: "dark" | "light";
   switchOrg: (id: string) => Promise<{ ok: boolean }>;
   logout: () => Promise<void>;
@@ -56,9 +71,38 @@ type Props = {
 };
 
 function isActive(pathname: string, href: string) {
-  return href === "/app"
-    ? pathname === "/app"
+  return href === "/app" || href === "/app/admin"
+    ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Navigation complète : espaces de l'organisation puis espaces Kairn (rôle plateforme). */
+function Navigation({
+  nav,
+  platformNav,
+  onNavigate,
+  suffix,
+}: {
+  nav: NavItem[];
+  platformNav?: NavItem[];
+  onNavigate?: () => void;
+  suffix: string;
+}) {
+  return (
+    <div className="flex flex-col gap-5">
+      {nav.length > 0 ? (
+        <NavLinks nav={nav} layoutId={`nav-pill${suffix}`} onNavigate={onNavigate} />
+      ) : null}
+      {platformNav && platformNav.length > 0 ? (
+        <div>
+          <p className="text-fg-subtle px-3 pb-1.5 text-[0.75rem] font-[600] tracking-wide uppercase">
+            Kairn
+          </p>
+          <NavLinks nav={platformNav} layoutId={`nav-pill${suffix}`} onNavigate={onNavigate} />
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function NavLinks({
@@ -266,7 +310,7 @@ function UserMenu({ user, theme: initialTheme, logout }: Pick<Props, "user" | "t
 
 /** Coquille de l'application : barre latérale (grand écran) ou barre supérieure et panneau (mobile). */
 export function AppShell(props: Props) {
-  const { nav, children } = props;
+  const { nav, platformNav, children } = props;
   const [open, setOpen] = useState(false);
   return (
     <div className="min-h-svh lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
@@ -275,8 +319,8 @@ export function AppShell(props: Props) {
           <Logo />
         </Link>
         <OrgSwitcher {...props} />
-        <nav aria-label="Navigation principale" className="flex-1">
-          <NavLinks nav={nav} layoutId="nav-pill" />
+        <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto">
+          <Navigation nav={nav} platformNav={platformNav} suffix="" />
         </nav>
         <UserMenu {...props} />
       </aside>
@@ -293,7 +337,12 @@ export function AppShell(props: Props) {
             <div className="flex h-full flex-col gap-6">
               <OrgSwitcher {...props} />
               <nav aria-label="Navigation principale">
-                <NavLinks nav={nav} layoutId="nav-pill-mobile" onNavigate={() => setOpen(false)} />
+                <Navigation
+                  nav={nav}
+                  platformNav={platformNav}
+                  suffix="-mobile"
+                  onNavigate={() => setOpen(false)}
+                />
               </nav>
               <div className="mt-auto">
                 <UserMenu {...props} />

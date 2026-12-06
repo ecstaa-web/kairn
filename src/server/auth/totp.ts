@@ -1,4 +1,4 @@
-import { generateSecret, generateURI, verify } from "otplib";
+import { generate, generateSecret, generateURI, verify } from "otplib";
 import QRCode from "qrcode";
 import { company } from "@/config/company";
 
@@ -36,4 +36,31 @@ export async function verifyTotp(
     ...(lastStep !== null ? { afterTimeStep: lastStep } : {}),
   });
   return result.valid && "timeStep" in result ? result.timeStep : null;
+}
+
+/**
+ * Mode démonstration uniquement : code TOTP courant d'un compte fictif dont le secret est le
+ * secret public de démo. Renvoie null pour tout autre compte ou hors mode démo.
+ */
+export async function demoTotpCode(
+  secretEnc: string | null,
+  demoMode: boolean,
+  demoSecret: string,
+  decryptFn: (payload: string) => string,
+): Promise<string | null> {
+  if (!demoMode || !secretEnc) return null;
+  let secret: string;
+  try {
+    secret = decryptFn(secretEnc);
+  } catch {
+    return null;
+  }
+  if (secret !== demoSecret) return null;
+  return generate({ secret });
+}
+
+/** Secondes avant le prochain code si celui du pas courant a déjà servi (anti-rejeu), sinon 0. */
+export function secondsUntilFreshCode(lastStep: number | null, now = Date.now()): number {
+  const step = Math.floor(now / 30_000);
+  return lastStep !== null && lastStep >= step ? 30 - (Math.floor(now / 1000) % 30) : 0;
 }

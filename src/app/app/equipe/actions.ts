@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/server/auth/context";
 import { createInvitation, removeMember, revokeInvitation } from "@/features/team/service";
+import { setSharing } from "@/features/referral/service";
+import { ForbiddenError } from "@/server/auth/guard";
+import { clientIpHash } from "@/server/http";
 
 export async function inviteAction(input: { email: string; role: string }) {
   const ctx = await requireCtx("members:manage");
@@ -24,4 +27,16 @@ export async function removeMemberAction(id: string) {
   const res = await removeMember(ctx, id);
   revalidatePath("/app/equipe");
   return res;
+}
+
+export async function setSharingAction(granted: boolean) {
+  const ctx = await requireCtx("sharing:manage");
+  try {
+    const res = await setSharing(ctx, granted, await clientIpHash());
+    revalidatePath("/app/equipe");
+    return res;
+  } catch (err) {
+    if (err instanceof ForbiddenError) return { ok: false as const, error: err.message };
+    throw err;
+  }
 }

@@ -8,7 +8,7 @@ import {
   registerSuccess,
   type LockState,
 } from "@/server/auth/lockout";
-import { newTotpSecret, verifyTotp } from "@/server/auth/totp";
+import { demoTotpCode, newTotpSecret, secondsUntilFreshCode, verifyTotp } from "@/server/auth/totp";
 
 describe("mots de passe (Argon2id)", () => {
   it("hache et vérifie", async () => {
@@ -59,5 +59,35 @@ describe("TOTP", () => {
   });
   it("refuse un code mal formé", async () => {
     expect(await verifyTotp(newTotpSecret(), "12ab56", null)).toBeNull();
+  });
+});
+
+describe("code TOTP affiché en démonstration", () => {
+  const id = (s: string) => s;
+  it("n'affiche rien hors mode démo ou pour un autre secret", async () => {
+    const other = newTotpSecret();
+    expect(await demoTotpCode("DEMO", false, "DEMO", id)).toBeNull();
+    expect(await demoTotpCode(other, true, "DEMO", id)).toBeNull();
+    expect(await demoTotpCode(null, true, "DEMO", id)).toBeNull();
+    expect(
+      await demoTotpCode("x", true, "DEMO", () => {
+        throw new Error("clé");
+      }),
+    ).toBeNull();
+  });
+  it("donne le code courant du secret public de démo", async () => {
+    const secret = newTotpSecret();
+    const code = await demoTotpCode(secret, true, secret, id);
+    expect(code).toMatch(/^\d{6}$/);
+    expect(await verifyTotp(secret, code!, null)).not.toBeNull();
+  });
+});
+
+describe("attente du code suivant (anti-rejeu)", () => {
+  it("0 si le pas courant n'a pas servi, sinon le temps restant", () => {
+    const now = 1_000_000 * 30_000 + 12_000;
+    expect(secondsUntilFreshCode(null, now)).toBe(0);
+    expect(secondsUntilFreshCode(999_999, now)).toBe(0);
+    expect(secondsUntilFreshCode(1_000_000, now)).toBe(18);
   });
 });

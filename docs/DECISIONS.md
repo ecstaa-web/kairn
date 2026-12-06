@@ -228,3 +228,37 @@ ne transite par un poste ou une conversation. Activation explicite et cumulative
 assumée pour une démo à données fictives : qui lit l'URL de base lit aussi les secrets chiffrés,
 et une rotation du mot de passe de base invalide les TOTP et liens de partage existants. Une
 production réelle fournit des clés indépendantes (`openssl rand -hex 32`).
+
+## D-033 Attribution prescripteur par cookie signé
+
+Le clic sur `/p/CODE` crée une trace `Referral` (CLICKED) et pose `kairn_ref` (httpOnly, lax,
+90 jours) contenant l'identifiant de la trace et sa signature HMAC : impossible d'attribuer un
+client à un autre prescripteur en modifiant le cookie. À l'inscription, la trace est réutilisée
+si elle n'est rattachée à aucune organisation ; sinon une nouvelle est créée. Les clics sont
+limités à 30 par heure et par IP (hachée) pour ne pas gonfler les statistiques. Dernier clic
+gagnant non retenu : le premier lien reste attribué tant que le cookie vit (règle simple à
+expliquer aux cabinets).
+
+## D-034 Ce que voit un prescripteur
+
+Nom de l'entreprise recommandée, date, statut d'abonnement et commissions : nécessaires au
+suivi commercial et à la facturation. Le score (global et par domaine) seulement si le
+dirigeant l'a autorisé ; jamais les réponses, preuves, actions ou rapports. L'accord est
+révocable à tout moment, chaque changement crée une ligne `Consent` et une entrée de journal.
+
+## D-035 CRM réservé à l'équipe Kairn, opt-in strict
+
+Le CRM ne sert qu'au super-administrateur (`crm:manage`). Un import ne vaut opt-in que pour la
+valeur explicite « oui » ; une adresse présente dans la liste de suppression n'est jamais
+réinscrite. La séquence (J+2, J+6, J+13) ne part qu'aux opt-in non désinscrits, chaque envoi
+étant réservé par une mise à jour conditionnelle (pas de doublon si deux workers tournent).
+Chaque email porte un lien de désinscription signé.
+
+## D-036 Aides de démonstration
+
+En `DEMO_MODE`, la page de connexion liste les comptes fictifs et l'écran de double
+authentification affiche le code courant, **uniquement** pour un compte dont le secret TOTP est
+le secret public de démo (`src/config/demo.ts`). Les contrôles restent entiers : anti-rejeu
+(la page indique d'attendre le code suivant), limitation de débit, verrouillage. Hors démo,
+rien de tout cela n'est rendu. Le seed de démo est idempotent et rejoué à chaque déploiement
+pour ajouter les nouvelles données fictives sans toucher à l'existant.

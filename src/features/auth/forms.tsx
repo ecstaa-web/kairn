@@ -82,7 +82,7 @@ function PasswordInput({
 export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
   const [state, action] = useActionState(loginAction, undefined);
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <form action={action} className="grid gap-5" noValidate data-login>
       {notice ? (
         <p
           role="status"

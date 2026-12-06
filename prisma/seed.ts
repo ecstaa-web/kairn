@@ -7,10 +7,11 @@ import { db } from "@/server/db";
 import { hashPassword } from "@/server/auth/password";
 import { encrypt } from "@/server/security/crypto";
 import { seedBusinessData } from "./seed-business";
+import { seedGrowthData } from "./seed-growth";
 
-/** Secret TOTP de démonstration (documenté dans le README, à ne jamais utiliser en production). */
-export const DEMO_TOTP_SECRET = "KVKFKRCPNZQUYMLXOVYDSQKJKZDTSRLD";
-export const DEMO_PASSWORD = "Kairn-demo-2026";
+import { DEMO_PASSWORD, DEMO_TOTP_SECRET } from "@/config/demo";
+
+export { DEMO_PASSWORD, DEMO_TOTP_SECRET };
 
 type SeedUser = {
   email: string;
@@ -27,7 +28,11 @@ const USERS: SeedUser[] = [
     platformRole: "CONSULTANT",
     totp: true,
   },
-  { email: "prescripteur@cabinet-exemple.fr", name: "Sacha Bernard", platformRole: "PRESCRIBER" },
+  {
+    email: "prescripteur@cabinet-exemple.example",
+    name: "Sacha Bernard",
+    platformRole: "PRESCRIBER",
+  },
   { email: "dirigeant@batisud.example", name: "Claude Lefèvre" },
   { email: "contributeur@batisud.example", name: "Dominique Petit" },
   { email: "dirigeant@comptapro.example", name: "Morgane Roux" },
@@ -52,6 +57,11 @@ async function upsertUser(u: SeedUser, passwordHash: string) {
 }
 
 async function main() {
+  // Ancienne adresse de démo (domaine .fr potentiellement réel) : renommée en .example.
+  await db.user.updateMany({
+    where: { email: "prescripteur@cabinet-exemple.fr" },
+    data: { email: "prescripteur@cabinet-exemple.example" },
+  });
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const users = Object.fromEntries(
     await Promise.all(
@@ -59,6 +69,7 @@ async function main() {
     ),
   );
   await seedBusinessData(users);
+  await seedGrowthData();
   console.log(
     `Seed terminé : ${USERS.length} utilisateurs. Mot de passe de démo : ${DEMO_PASSWORD}`,
   );

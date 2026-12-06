@@ -59,13 +59,11 @@ test("inscription → onboarding → audit avec sauvegarde automatique → plan 
 
   // Dépôt d'une preuve : envoi, analyse, puis téléchargement disponible.
   await page.goto("/app/preuves");
-  await page
-    .getByLabel("Fichier de preuve")
-    .setInputFiles({
-      name: "attestation-mfa.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.7\nPreuve fictive\n%%EOF"),
-    });
+  await page.getByLabel("Fichier de preuve").setInputFiles({
+    name: "attestation-mfa.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.7\nPreuve fictive\n%%EOF"),
+  });
   await page.getByRole("button", { name: "Déposer" }).click();
   await expect(page.getByText("Saine")).toBeVisible();
   await expect(page.getByRole("link", { name: /Télécharger attestation mfa/ })).toBeVisible();
@@ -103,7 +101,7 @@ test("un contributeur ne voit pas la gestion d'équipe ; le prescripteur n'a auc
   await page.getByRole("menuitem", { name: /Se déconnecter/ }).click();
   await page.waitForURL(/\/connexion/);
 
-  await login(page, "prescripteur@cabinet-exemple.fr");
+  await login(page, "prescripteur@cabinet-exemple.example");
   for (const path of ["/app/audit", "/app/plan", "/app/equipe"]) {
     await page.goto(path);
     await expect(page.getByRole("radio", { name: "Oui" })).toHaveCount(0);

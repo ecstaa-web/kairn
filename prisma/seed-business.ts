@@ -43,7 +43,7 @@ const ORGS = [
 /** Organisations, appartenances, portefeuille consultant et prescripteur. */
 export async function seedBusinessData(users: Users) {
   const consultant = users["consultant@kairn.example"]!;
-  const prescriberUser = users["prescripteur@cabinet-exemple.fr"]!;
+  const prescriberUser = users["prescripteur@cabinet-exemple.example"]!;
 
   const prescriber = await db.prescriber.upsert({
     where: { userId: prescriberUser.id },
