@@ -1,3 +1,4 @@
+import { hkdfSync } from "node:crypto";
 import { z } from "zod";
 
 const hex64 = z
@@ -65,8 +66,31 @@ export const envSchema = z
 
 export type Env = z.infer<typeof envSchema>;
 
-export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = envSchema.safeParse(source);
+type Source = Record<string, string | undefined>;
+
+/**
+ * Complète l'environnement d'un déploiement de démonstration hébergé (D-032).
+ * - APP_URL : à défaut, l'adresse de production fournie par Vercel.
+ * - ENCRYPTION_KEY / SIGNING_SECRET : à défaut, et seulement si DEMO_MODE=true et
+ *   DEMO_DERIVE_SECRETS=true, dérivées par HKDF-SHA256 de l'URL de base (secrète, injectée
+ *   par l'hébergeur). Aucune clé ne transite ainsi hors de la plateforme. Interdit hors démo :
+ *   une production réelle doit fournir des clés indépendantes de la base.
+ */
+export function completeHostedEnv(source: Source): Source {
+  const out = { ...source };
+  if (!out.APP_URL && out.VERCEL_PROJECT_PRODUCTION_URL)
+    out.APP_URL = `https://${out.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (out.DEMO_DERIVE_SECRETS === "true" && out.DEMO_MODE === "true" && out.DATABASE_URL) {
+    const derive = (label: string) =>
+      Buffer.from(hkdfSync("sha256", out.DATABASE_URL!, "kairn-demo", label, 32)).toString("hex");
+    out.ENCRYPTION_KEY ||= derive("encryption-key");
+    out.SIGNING_SECRET ||= derive("signing-secret");
+  }
+  return out;
+}
+
+export function parseEnv(source: Source): Env {
+  const result = envSchema.safeParse(completeHostedEnv(source));
   if (!result.success) {
     const details = result.error.issues
       .map((i) => `  - ${i.path.join(".") || "(racine)"} : ${i.message}`)

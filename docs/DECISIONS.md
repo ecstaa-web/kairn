@@ -218,3 +218,13 @@ premier mois) sont cumulées. Rien n'est dû sur une facture impayée ou rembour
 `STORAGE_DRIVER=database` stocke les preuves dans Postgres (`StoredFile`, bytea). Prévu pour une
 démonstration sur Vercel, où le disque des fonctions est éphémère. Limite : 15 Mo par fichier,
 volume total contraint par la base ; en production, préférer S3 (Scaleway, OVH).
+
+## D-032 Clés dérivées pour la démonstration hébergée
+
+Sur la démo Vercel, `ENCRYPTION_KEY` et `SIGNING_SECRET` peuvent être dérivées (HKDF-SHA256,
+libellés distincts) de `DATABASE_URL`, secret injecté par l'intégration Postgres : aucune clé
+ne transite par un poste ou une conversation. Activation explicite et cumulative
+(`DEMO_MODE=true` **et** `DEMO_DERIVE_SECRETS=true`), refusée sinon par `parseEnv`. Contrepartie
+assumée pour une démo à données fictives : qui lit l'URL de base lit aussi les secrets chiffrés,
+et une rotation du mot de passe de base invalide les TOTP et liens de partage existants. Une
+production réelle fournit des clés indépendantes (`openssl rand -hex 32`).
