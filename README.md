@@ -16,6 +16,7 @@ Kairn est une plateforme SaaS **fictive** (Kairn SAS) de conformité et de cyber
   - `consultant@kairn.example` et `admin@kairn.example` : double authentification, le code est affiché en mode démo.
 - Page de confiance publique : `/trust/mecanova-industrie-demo`
 - Toutes les données sont fictives.
+- Langues : français, anglais, italien (sélecteur dans l'en-tête et dans l'application, choix mémorisé). Thèmes clair et sombre, qui suivent le système tant qu'aucun choix n'est fait.
 
 ## Lancer en local
 

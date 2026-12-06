@@ -302,6 +302,18 @@ une « auto-évaluation ». Par défaut, la page n'est pas indexée par les mote
 L'adresse combine le nom de l'entreprise et un suffixe aléatoire. On peut la changer, et
 l'ancienne cesse aussitôt de répondre. Le retrait de la page rend une erreur 404.
 
+## D-041 — Langues : français, anglais, italien, par cookie et sans préfixe d'URL
+
+- **Choix** : la langue vient du cookie `kairn_locale`, sinon de l'en-tête `Accept-Language`, sinon du français. Pas de `/en/...` dans les adresses.
+- **Pourquoi** : les adresses publiques (secteurs, offres, page de confiance, liens de partage) restent stables et partageables. Aucun routage à dupliquer, et le middleware CSP reste simple.
+- **Dictionnaires** : `src/i18n/dict/{fr,en,it}.ts`. Le type est dérivé du français, donc une clé manquante en anglais ou en italien ne compile pas. Les textes propres aux pages serveur sont dans `src/i18n/pages.ts`, hors du paquet client.
+- **Contenus YAML et JSON** : surcouche par langue dans `content/i18n/<langue>/`, fusionnée champ par champ avec le français. Les identifiants, poids, barèmes et prix restent ceux du français : un test le vérifie.
+- **Portée** :
+  - traduits : le site public, le diagnostic gratuit, la connexion et l'inscription, la navigation, le menu et les titres de l'application ;
+  - restent en français : les questionnaires d'audit, les PDF, les emails, le blog et les pages légales. Ces deux derniers affichent la mention « en français uniquement » et sont balisés `lang="fr"`.
+- **Consentements** : le texte de consentement fait foi en français, car c'est sa version horodatée qui est enregistrée.
+- **Limite** : les traductions anglaise et italienne sont des premières versions. Les contenus réglementaires restent des brouillons à faire valider.
+
 ## D-042 — Thème : choix mémorisé, sinon réglage du système
 
 Un thème choisi par l'utilisateur est mémorisé dans le cookie `kairn_theme` et rendu côté serveur, donc sans flash. Sans choix enregistré, un petit script en ligne protégé par le nonce CSP applique le thème clair si le système le demande, avant le premier rendu. Les bascules (site public et menu de l'application) lisent l'état réel du document.

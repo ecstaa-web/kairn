@@ -9,18 +9,20 @@ Ce rapport a été arrêté **avant la fin du plan initial**, à la demande de l
 
 ## Fait et vérifié (tests exécutés)
 
-| Lot               | Contenu                                                                                                                                                                   | Preuve                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Socle             | Auth maison (Argon2id, TOTP chiffré, anti-rejeu), RBAC, isolation par organisation (`tenantDb`), journal d'audit chaîné, limitation de débit, en-têtes de sécurité et CSP | Tests unitaires et API     |
-| Design system     | Jetons, composants, mouvement réduit, Storybook, axe                                                                                                                      | 0 violation axe en phase 2 |
-| Site public       | 9 scènes, diagnostic gratuit vers le CRM, pages secteurs, pages légales, blog                                                                                             | E2E diagnostic             |
-| Cœur métier       | Onboarding, audit YAML, preuves (analyse, quarantaine), score, plan d'action (tableau, kanban, calendrier), cockpit, rapports PDF et CSV, lien de partage signé           | E2E parcours et rapports   |
-| Revenus           | Offres, abonnement (adaptateur Stripe), prescripteurs (lien, attribution, commissions, partage consenti), CRM (pipeline, import, séquences, désinscription)               | Tests API et E2E growth    |
-| Pilotage          | MRR, ARR, churn, entonnoir, secteurs, prescripteurs ; portefeuille consultant avec risques expliqués                                                                      | 5 tests API                |
-| Administration    | Référentiels (import validé, diff, publication), modèles d'emails, comptes (déverrouillage, sessions), journal vérifiable                                                 | 7 tests API                |
-| Page de confiance | `/trust/[slug]` : contenu choisi, aucun fichier exposé, révocable, adresse changeable, `noindex` par défaut                                                               | 4 tests API et 2 E2E       |
+| Lot               | Contenu                                                                                                                                                                                  | Preuve                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Socle             | Auth maison (Argon2id, TOTP chiffré, anti-rejeu), RBAC, isolation par organisation (`tenantDb`), journal d'audit chaîné, limitation de débit, en-têtes de sécurité et CSP                | Tests unitaires et API                 |
+| Design system     | Jetons, composants, mouvement réduit, Storybook, axe                                                                                                                                     | 0 violation axe en phase 2             |
+| Site public       | 9 scènes, diagnostic gratuit vers le CRM, pages secteurs, pages légales, blog                                                                                                            | E2E diagnostic                         |
+| Cœur métier       | Onboarding, audit YAML, preuves (analyse, quarantaine), score, plan d'action (tableau, kanban, calendrier), cockpit, rapports PDF et CSV, lien de partage signé                          | E2E parcours et rapports               |
+| Revenus           | Offres, abonnement (adaptateur Stripe), prescripteurs (lien, attribution, commissions, partage consenti), CRM (pipeline, import, séquences, désinscription)                              | Tests API et E2E growth                |
+| Pilotage          | MRR, ARR, churn, entonnoir, secteurs, prescripteurs ; portefeuille consultant avec risques expliqués                                                                                     | 5 tests API                            |
+| Administration    | Référentiels (import validé, diff, publication), modèles d'emails, comptes (déverrouillage, sessions), journal vérifiable                                                                | 7 tests API                            |
+| Page de confiance | `/trust/[slug]` : contenu choisi, aucun fichier exposé, révocable, adresse changeable, `noindex` par défaut                                                                              | 4 tests API et 2 E2E                   |
+| Vitrine animée    | Parallaxe, révélation au défilement, galerie épinglée, bandeau défilant, cartes en relief ; tout est neutralisé en mouvement réduit. Défilement doux (Lenis), retour en haut par le logo | Contrôle visuel, axe sur l'accueil     |
+| Thèmes et langues | Thème clair ou sombre (système par défaut) ; FR, EN, IT pour le site public, le diagnostic, la connexion et les menus de l'application (D-041, D-042)                                    | Tests unitaires i18n et E2E de bascule |
 
-Dernière exécution locale : **357 tests vitest au vert** (dont 5 pour la recherche de la palette), lint et types OK. La suite E2E complète est passée à 36 tests avant P1 et P2. Les specs ajoutés ensuite (growth, trust) ont été lancés seuls, avec succès.
+Dernière exécution locale : **362 tests vitest au vert**, E2E i18n, diagnostic, mobile et a11y (25 tests) au vert, lint et types OK. La suite E2E complète est passée à 36 tests avant P1 et P2. Les specs ajoutés ensuite (growth, trust) ont été lancés seuls, avec succès.
 
 ## Non fait (backlog restant)
 
