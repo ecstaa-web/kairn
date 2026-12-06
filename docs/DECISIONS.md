@@ -191,3 +191,30 @@ colonne `jsonb` réordonne les clés, et un `JSON.stringify` brut rendait la cha
 qu'une métadonnée comportait plusieurs clés. Les entrées écrites avant ce correctif dans une base
 de développement peuvent être signalées comme rompues ; repartir d'une base neuve
 (`npm run db:reset`). Aucune base de production n'existait avant ce changement.
+
+## D-028 Facturation : montants en centimes depuis `plans.yaml`, prix créés à la volée
+
+Les montants partent du catalogue en centimes (`planPricing`) et sont transmis à Checkout en
+`price_data` : pas de produits ni de prix à synchroniser dans le tableau de bord Stripe, le YAML
+reste la seule source. L'annuel vaut `mensuel × (12 − mois offerts)`, jamais un mensuel arrondi
+multiplié par 12. Les frais d'installation sont une ligne ponctuelle de la première facture et
+ne sont pas refacturés à une reprise après résiliation. TVA en sus (`tax_behavior: exclusive`).
+
+## D-029 Suspension douce plutôt que coupure
+
+Un impayé déclenche trois relances (J0, J+3, J+7) puis, à J+14, une lecture seule : tout reste
+consultable, exportable et supprimable (droits RGPD), seul le paiement reste modifiable. La règle
+vit dans `assertCan` (`ALLOWED_WHEN_SUSPENDED`) : aucun service ne peut l'oublier. Le paiement
+régularisé (`invoice.paid`) réactive automatiquement l'espace.
+
+## D-030 Commission prescripteur sur le HT encaissé
+
+Base : `total_excluding_tax` des factures payées, taux propre à chaque prescripteur (10 % par
+défaut). Une ligne par client et par mois ; plusieurs factures le même mois (installation +
+premier mois) sont cumulées. Rien n'est dû sur une facture impayée ou remboursée avant paiement.
+
+## D-031 Stockage en base pour les hébergements sans disque
+
+`STORAGE_DRIVER=database` stocke les preuves dans Postgres (`StoredFile`, bytea). Prévu pour une
+démonstration sur Vercel, où le disque des fonctions est éphémère. Limite : 15 Mo par fichier,
+volume total contraint par la base ; en production, préférer S3 (Scaleway, OVH).
